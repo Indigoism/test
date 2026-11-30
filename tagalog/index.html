@@ -1,0 +1,459 @@
+<title>Tagalog Survie Famille</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : app une colonne type téléphone, barre d'onglets fixe en bas ; la carte « panneau de jeepney » (bleu + jaune) est le seul élément fort. */
+:root{
+  --bg:#F3F5FB; --surface:#FFFFFF; --ink:#0E1B3D; --muted:#586486; --line:#DAE0EE;
+  --sign:#1746C7; --sign-fg:#FFD94A; --on-sign:#FFFFFF; --link:#1746C7;
+  --red:#C8203A; --red-bg:#FCE9EC; --ok:#17794B; --ok-bg:#E3F5EC; --sun:#F9C81C; --sun-ink:#3A2C00;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0A1024; --surface:#131B38; --ink:#EDF1FF; --muted:#9BA7CA; --line:#273260;
+  --sign:#1C45B8; --sign-fg:#FFD94A; --on-sign:#FFFFFF; --link:#8FAEFF;
+  --red:#FF7A8A; --red-bg:#3A1420; --ok:#5AD69C; --ok-bg:#0F3324; --sun:#F9C81C; --sun-ink:#3A2C00;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0A1024; --surface:#131B38; --ink:#EDF1FF; --muted:#9BA7CA; --line:#273260;
+  --sign:#1C45B8; --sign-fg:#FFD94A; --on-sign:#FFFFFF; --link:#8FAEFF;
+  --red:#FF7A8A; --red-bg:#3A1420; --ok:#5AD69C; --ok-bg:#0F3324; --sun:#F9C81C; --sun-ink:#3A2C00;
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding-block:20px 110px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+section{display:flex;flex-direction:column;gap:16px}
+h1,h2,.d{font-family:var(--display);font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:2.6rem;letter-spacing:-.02em}
+h2{font-size:1.35rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.label{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px;min-width:0}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats b{font-family:var(--display);font-size:1.7rem;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 16px;font-weight:700;text-align:center}
+.btn.pri{background:var(--sign);border-color:var(--sign);color:var(--on-sign)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+.btn.no{color:var(--red)} .btn.yes{color:var(--ok)}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-weight:600;font-size:.875rem}
+select{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 12px;font-weight:600;font-size:.875rem;min-width:0;max-width:100%}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.decks{display:flex;flex-direction:column;border-top:1.5px solid var(--line)}
+.deck{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1.5px solid var(--line);padding:14px 0}
+.deck b{font-size:1.05rem}
+.deck .n{font-variant-numeric:tabular-nums;font-weight:700;grid-row:span 2}
+.meter{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--link);border-radius:9px}
+.sign{background:var(--sign);color:var(--on-sign);border-radius:22px;padding:28px 22px;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative;border:0;text-align:left;width:100%}
+.sign .d{font-size:clamp(1.7rem,7.5vw,2.5rem);color:var(--sign-fg);overflow-wrap:anywhere}
+.sign .fr{font-size:1.2rem;font-weight:600}
+.sign .hint{opacity:.8;font-size:.875rem}
+.sign .label{color:var(--on-sign);opacity:.75}
+.spk{border:0;background:var(--sign-fg);color:var(--sun-ink);border-radius:99px;width:44px;height:44px;flex:none;font-weight:800;display:grid;place-items:center}
+.spk svg{width:20px;height:20px}
+.sign .spk{position:absolute;top:14px;right:14px}
+.note{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 16px;text-align:left;font-weight:600}
+.opt small{display:block;font-weight:400;color:var(--muted)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.ko{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.opt:disabled{cursor:default;opacity:1}
+.ctx{font-style:italic;color:var(--muted)}
+input[type=search]{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px}
+.entry{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.entry div{flex:1;min-width:0}
+.entry b{display:block;overflow-wrap:anywhere}
+.entry .spk{width:38px;height:38px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}
+details{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px}
+summary{font-weight:700;cursor:pointer}
+details ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1.5px solid var(--line);z-index:5;
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+nav div{max-width:560px;margin:0 auto;display:flex}
+nav button{flex:1;min-width:0;border:0;background:none;padding:14px 2px;font-size:.8rem;font-weight:700;color:var(--muted);border-top:3px solid transparent;margin-top:-1.5px}
+nav button[aria-current=true]{color:var(--ink);border-top-color:var(--sun)}
+@media (prefers-reduced-motion:no-preference){.sign{transition:transform .15s}.sign:active{transform:scale(.985)}}
+</style>
+
+<main class="app">
+  <section id="v-home"></section>
+  <section id="v-cards" hidden></section>
+  <section id="v-quiz" hidden></section>
+  <section id="v-situ" hidden></section>
+  <section id="v-list" hidden>
+    <h2>Antisèche</h2>
+    <input type="search" id="q" placeholder="Chercher en français ou en tagalog" aria-label="Chercher">
+    <details id="pron">
+      <summary>Prononcer sans se ridiculiser</summary>
+      <ul class="small">
+        <li>Tout se prononce comme c'est écrit. <b>u</b> = « ou », <b>e</b> = « é », <b>r</b> roulé, <b>h</b> soufflé.</li>
+        <li><b>ng</b> = le son de « parki<b>ng</b> », même en début de mot (<i>ngayon</i>).</li>
+        <li>Le petit mot <b>ng</b> se lit « nang ». <b>mga</b> (pluriel) se lit « manga ».</li>
+        <li>Chaque voyelle se prononce : <i>ba-it</i>, <i>ka-in</i>, <i>tu-big</i>.</li>
+        <li><b>po</b> et <b>opo</b> : à coller partout dès que tu parles à plus âgé que toi. Dans le doute, mets-en.</li>
+      </ul>
+    </details>
+    <p class="small muted" id="voice-note"></p>
+    <div id="list-body"></div>
+    <button class="btn no" data-a="reset" id="reset">Remettre ma progression à zéro</button>
+  </section>
+</main>
+<nav aria-label="Sections"><div>
+  <button data-a="go" data-v="home">Accueil</button>
+  <button data-a="go" data-v="cards">Cartes</button>
+  <button data-a="go" data-v="quiz">Quiz</button>
+  <button data-a="go" data-v="situ">Soirée</button>
+  <button data-a="go" data-v="list">Antisèche</button>
+</div></nav>
+
+<script>
+/* [tagalog, français, note] */
+const DECKS=[
+{id:"s",name:"Kit de survie",sub:"Les 25 phrases qui te sauvent",items:[
+["Kumusta po kayo?","Comment allez-vous ?","Entre jeunes : « Kumusta? » tout court."],
+["Mabuti naman po.","Ça va bien.",""],
+["Salamat po.","Merci.","« Maraming salamat po » = merci beaucoup."],
+["Walang anuman.","De rien.",""],
+["Oo / Opo","Oui / Oui (poli)","Opo pour les parents, titas, titos, lolas."],
+["Hindi po.","Non.",""],
+["Pasensya na po.","Désolé / excusez-moi.",""],
+["Sige.","D'accord / OK / vas-y.","Sert aussi à dire au revoir : « Sige, sige ! »"],
+["Magandang umaga po.","Bonjour (le matin).",""],
+["Magandang hapon po.","Bonjour (l'après-midi).",""],
+["Magandang gabi po.","Bonsoir.",""],
+["Ingat po kayo!","Prenez soin de vous ! (au revoir)","À un pote : « Ingat! »"],
+["Alis na po kami.","On y va (on s'en va).","Kami = nous, sans la personne à qui tu parles."],
+["Hindi ko maintindihan.","Je ne comprends pas.",""],
+["Ano po 'yon?","Pardon ? Qu'est-ce que c'était ?",""],
+["Pakiulit po.","Vous pouvez répéter ?",""],
+["Dahan-dahan lang po.","Doucement s'il vous plaît.",""],
+["Konti lang ang Tagalog ko.","Je parle juste un peu tagalog.","Succès garanti même si tu ne sais dire que ça."],
+["Nag-aaral ako ng Tagalog.","J'apprends le tagalog.",""],
+["Ano sa Tagalog ang… ?","Comment on dit … en tagalog ?","La question qui fait de toute la famille tes profs."],
+["Hindi ko alam.","Je ne sais pas.",""],
+["Teka lang.","Attends une seconde.",""],
+["Tara!","Allons-y ! / Viens !",""],
+["Ako po si …","Je m'appelle …",""],
+["Okay lang po.","Ça va / pas de souci.",""]
+]},
+{id:"f",name:"La famille",sub:"Qui est qui, et comment les appeler",items:[
+["Mano po.","Geste de respect envers un aîné","Tu prends sa main et tu la portes à ton front. Effet garanti sur la lola."],
+["Lola / Lolo","Grand-mère / Grand-père",""],
+["Nanay / Tatay","Maman / Papa","Aussi : Mama, Papa, Mommy, Daddy."],
+["Tita / Tito","Tante / Oncle","Et tout adulte de la génération des parents, même sans lien de sang."],
+["Ate / Kuya","Grande sœur / Grand frère","Aussi pour toute personne un peu plus âgée : vendeuse, chauffeur, cousin."],
+["Bunso","Le petit dernier de la fratrie",""],
+["Kapatid","Frère ou sœur",""],
+["Pinsan","Cousin(e)",""],
+["Pamangkin","Neveu / nièce",""],
+["Anak","Enfant (fils / fille)","Les aînés t'appelleront parfois « anak » : c'est bon signe."],
+["Apo","Petit-enfant",""],
+["Asawa","Mari / femme",""],
+["Biyenan","Beau-père / belle-mère",""],
+["Bayaw / Hipag","Beau-frère / belle-sœur",""],
+["Jowa","Copain / copine (argot)","Plus classique : nobyo / nobya."],
+["Ninong / Ninang","Parrain / marraine",""],
+["Kamag-anak","Un membre de la famille (parenté)",""],
+["Pasalubong","Cadeau qu'on rapporte de voyage","Obligatoire. Ne débarque jamais les mains vides."],
+["Balikbayan","Philippin de retour au pays",""],
+["Bisita","Invité","C'est toi. L'invité est servi en premier."]
+]},
+{id:"k",name:"À table",sub:"Manger, boire, complimenter, refuser poliment",items:[
+["Kain na! / Kain tayo!","À table ! / Mangeons !","On le dit à quiconque passe pendant qu'on mange."],
+["Kumain ka na ba?","Tu as déjà mangé ?","C'est LA façon de dire bonjour. Ça veut dire « je tiens à toi »."],
+["Hindi pa po.","Pas encore.",""],
+["Kumain na po ako.","J'ai déjà mangé.",""],
+["Ang sarap po!","C'est délicieux !",""],
+["Busog na po ako.","Je suis rassasié.","Il faudra le répéter trois fois avant qu'on te croie."],
+["Gutom na ako.","J'ai faim.",""],
+["Isa pa po.","Encore un(e), s'il vous plaît.",""],
+["Konti lang po.","Juste un peu.",""],
+["Tama na po, salamat.","Ça suffit, merci.",""],
+["Sino po ang nagluto?","Qui a cuisiné ?",""],
+["Ang galing niyo pong magluto!","Vous cuisinez super bien !",""],
+["Pahingi po ng tubig.","Je peux avoir de l'eau ?","Pahingi po ng… = je peux avoir du… ?"],
+["Paabot po ng kanin.","Vous me passez le riz ?",""],
+["Kanin / Ulam","Riz cuit / Le plat qui va avec le riz",""],
+["Baboy / Manok / Isda","Porc / Poulet / Poisson",""],
+["Maanghang","Épicé",""],
+["Matamis / Maalat","Sucré / Salé",""],
+["Mainit / Malamig","Chaud / Froid",""],
+["Paborito ko ang adobo.","L'adobo, c'est mon préféré.",""],
+["Tagay!","Santé ! (et tu bois ton tour)","Un seul verre tourne : on te le tend, tu bois, tu rends."],
+["Pulutan","Ce qu'on grignote en buvant",""],
+["Lasing na ako.","Je suis bourré.",""],
+["Kanta ka!","Chante !","Le karaoké n'est pas négociable. Prépare une chanson."]
+]},
+{id:"t",name:"L'interrogatoire des titas",sub:"Les questions qu'on va te poser, et quoi répondre",items:[
+["Marunong ka bang mag-Tagalog?","Tu sais parler tagalog ?","Réponds : « Konti lang po. »"],
+["Taga-saan ka?","Tu viens d'où ?","Réponds : « Taga-France po ako. »"],
+["Ano'ng pangalan mo?","Comment tu t'appelles ?","Réponds : « Ako po si … »"],
+["Ano'ng trabaho mo?","Tu fais quoi comme travail ?",""],
+["Ilang taon ka na?","Tu as quel âge ?",""],
+["Kailan kayo magpapakasal?","Vous vous mariez quand ?","Réponds : « Malapit na po! » (bientôt). Elles vont hurler de joie."],
+["Kailan kayo mag-aanak?","Vous faites un enfant quand ?","Oui, on te la posera aussi."],
+["Gaano na kayo katagal?","Ça fait combien de temps, vous deux ?","Réponds : « Dalawang taon na po. » (deux ans)"],
+["Paano kayo nagkakilala?","Vous vous êtes rencontrés comment ?",""],
+["Gusto mo ba dito?","Tu te plais ici ?","Réponds : « Opo, gustong-gusto ko po! »"],
+["Mahal mo ba siya?","Tu l'aimes ?","Réponds : « Opo, mahal na mahal ko po siya. »"],
+["Ang gwapo mo naman!","Qu'est-ce que t'es beau !","Réponds : « Naku, salamat po! »"],
+["Tumaba ka!","T'as grossi !","Pas une insulte, juste une remarque. Réponds : « Masarap po kasi ang luto niyo! »"],
+["Pagod ka na ba?","Tu es fatigué ?","Réponds : « Hindi pa po » ou « Medyo po » (un peu)."],
+["Okay ka lang?","Ça va, toi ?","Réponds : « Okay lang po. »"],
+["Nakakaintindi ka ba?","Tu comprends ?","Réponds : « Konti po. »"],
+["Kumakain ka ba ng balut?","Tu manges du balut ?","L'œuf de cane fécondé. C'est un test."],
+["Masarap ba?","C'est bon ?","Réponds : « Opo, ang sarap po! »"],
+["Malapit na po!","Bientôt !",""],
+["Taga-France po ako.","Je viens de France.",""],
+["Dalawang taon na po.","Ça fait deux ans.",""]
+]},
+{id:"x",name:"Ce qu'ils disent tout le temps",sub:"Réactions et tics de langage à reconnaître à l'oreille",items:[
+["Talaga?","Vraiment ?","Ta meilleure relance pour faire semblant de suivre."],
+["Grabe!","Abusé ! / C'est fou !","En bien comme en mal."],
+["Hay naku!","Oh là là… (soupir)",""],
+["Sayang!","Dommage ! / Quel gâchis !",""],
+["Ano ba 'yan!","C'est quoi ça, sérieux !","Agacement."],
+["Bahala na.","Advienne que pourra.",""],
+["Diba?","Pas vrai ? / Hein ?",""],
+["Kasi…","Parce que… / C'est que…",""],
+["Ganun ba?","Ah bon ? C'est comme ça ?",""],
+["Siyempre!","Bien sûr !",""],
+["Sandali lang.","Un instant.",""],
+["Joke lang!","Je rigole !",""],
+["Charot!","J'déconne ! (argot)",""],
+["Susmaryosep!","Jésus Marie Joseph !","Spécialité des lolas. Version courte : « Sus! »"],
+["Nakakatawa!","C'est trop drôle !",""],
+["Meron. / Wala.","Il y en a. / Il n'y en a pas.","« Wala na » = il n'y en a plus."],
+["Basta.","C'est comme ça, point. / Du moment que…",""],
+["Pwede.","C'est possible / on peut.","« Pwede ba? » = on peut ?"],
+["Gusto ko. / Ayoko.","Je veux, j'aime. / Je ne veux pas.",""],
+["Tama. / Mali.","Correct. / Faux.",""],
+["Ewan ko.","J'sais pas. (familier)",""],
+["Oo nga!","Carrément ! / C'est clair !",""],
+["Anong nangyari?","Qu'est-ce qui s'est passé ?",""],
+["Naks!","La classe !",""],
+["Kilig","Les papillons dans le ventre",""],
+["Chismis","Les ragots","Sport national. Une commère = une « Marites »."],
+["Uy!","Hé !",""]
+]},
+{id:"g",name:"Les briques pour décoder",sub:"Petits mots qui reviennent dans chaque phrase",items:[
+["Ako / Ko","Je / Mon, par moi","Gusto ko = je veux."],
+["Ikaw, Ka / Mo","Tu / Ton, par toi",""],
+["Siya / Niya","Il, elle / Son, par lui","Pas de genre : siya = il ou elle."],
+["Tayo / Kami","Nous (toi inclus) / Nous (sans toi)",""],
+["Kayo","Vous (pluriel, ou politesse)",""],
+["Sila","Ils / Elles",""],
+["Ito / Iyan / Iyon","Ceci / Ça (près de toi) / Ça (là-bas)","À l'oral : 'to, 'yan, 'yon."],
+["Dito / Diyan / Doon","Ici / Là / Là-bas",""],
+["Ano? / Sino?","Quoi ? / Qui ?",""],
+["Saan? / Kailan?","Où ? / Quand ?",""],
+["Bakit? / Paano?","Pourquoi ? / Comment ?",""],
+["Magkano? / Ilan?","Combien (prix) ? / Combien (nombre) ?",""],
+["Na","Déjà / maintenant","Kain na = on mange maintenant."],
+["Pa","Encore","Hindi pa = pas encore. Isa pa = encore un."],
+["Ba","Transforme en question","Masarap ba? = c'est bon ?"],
+["Lang","Seulement / juste",""],
+["Naman","Adoucit ou insiste","Intraduisible : ang ganda naman = mais que c'est beau."],
+["Daw / Raw","Paraît-il / il a dit que","Signal de chismis imminent."],
+["Din / Rin","Aussi","Ako rin = moi aussi."],
+["Hindi / Huwag","Ne… pas / Ne fais pas (interdiction)",""],
+["May / Meron","Il y a / avoir",""],
+["Kailangan","Il faut / avoir besoin",""],
+["Ngayon / Mamaya","Maintenant, aujourd'hui / Tout à l'heure",""],
+["Kanina / Kahapon / Bukas","Tout à l'heure (passé) / Hier / Demain",""],
+["At / O / Pero","Et / Ou / Mais",""],
+["Kung / Kapag","Si / Quand, lorsque",""],
+["Ang ganda!","Que c'est beau !","Ang + adjectif = exclamation. Ang init! = quelle chaleur !"],
+["Maganda / Mabait","Beau, belle / Gentil",""],
+["Masaya / Malungkot","Heureux / Triste",""],
+["Malaki / Maliit","Grand / Petit",""],
+["Mahal / Mura","Cher (prix), amour / Pas cher",""],
+["Isa, dalawa, tatlo, apat, lima","1, 2, 3, 4, 5",""],
+["Anim, pito, walo, siyam, sampu","6, 7, 8, 9, 10","Pour l'heure et les prix, ils passent souvent à l'espagnol ou à l'anglais."]
+]},
+{id:"l",name:"Avec elle",sub:"Pour marquer des points à la maison",items:[
+["Mahal kita.","Je t'aime.",""],
+["Mahal na mahal kita.","Je t'aime tellement.",""],
+["Miss na kita.","Tu me manques.",""],
+["Ang ganda mo.","Tu es belle.",""],
+["Ingat ka.","Fais attention à toi.",""],
+["Kumain ka na?","T'as mangé ?",""],
+["Tulog na tayo.","Allons dormir.",""],
+["Gising ka pa?","T'es encore réveillée ?",""],
+["Galit ka ba?","T'es fâchée ?",""],
+["Sorry na.","Allez, pardon.",""],
+["Bati na tayo.","On fait la paix.",""],
+["Ikaw lang.","Rien que toi.",""],
+["Tampo","Bouderie affectueuse","Elle n'est pas fâchée, elle attend que tu viennes la câliner. Remède : lambing."],
+["Lambing","Tendresse, câlinerie",""],
+["Nagseselos ka ba?","T'es jalouse ?",""],
+["Nasaan ka?","T'es où ?",""],
+["Pauwi na ako.","Je rentre.",""],
+["Anong gusto mong kainin?","Tu veux manger quoi ?",""],
+["Ikaw bahala.","Comme tu veux, c'est toi qui décides.",""]
+]}];
+
+/* Mises en situation : ce qu'on te dit, ce qu'il faut répondre */
+const SITU=[
+{c:"Tu arrives. La lola te tend le dos de sa main.",tl:"",fr:"",a:"Mano po.",af:"(tu portes sa main à ton front)",tip:"Le geste compte plus que les mots. Fais-le à tous les aînés en arrivant."},
+{c:"Une tita, à peine tu as passé la porte :",tl:"Kumain ka na ba?",fr:"Tu as déjà mangé ?",a:"Hindi pa po.",af:"Pas encore.",tip:"Et une assiette apparaît. Répondre que tu as déjà mangé ne change rien.",g:"f"},
+{c:"Une tita te regarde de haut en bas :",tl:"Tumaba ka!",fr:"T'as grossi !",a:"Masarap po kasi ang luto niyo!",af:"C'est parce que votre cuisine est trop bonne !",tip:"Ne te vexe pas : c'est une remarque banale. Retourne-la en compliment."},
+{c:"Un tito, curieux :",tl:"Marunong ka bang mag-Tagalog?",fr:"Tu sais parler tagalog ?",a:"Konti lang po, nag-aaral pa ako.",af:"Juste un peu, j'apprends encore.",tip:"Dis-le en tagalog et la table entière applaudit."},
+{c:"La question inévitable :",tl:"Kailan kayo magpapakasal?",fr:"Vous vous mariez quand ?",a:"Malapit na po!",af:"Bientôt !",tip:"Réponse sans engagement daté mais qui fait plaisir à tout le monde."},
+{c:"On remplit ton assiette pour la troisième fois.",tl:"Kain pa!",fr:"Mange encore !",a:"Busog na po ako, salamat!",af:"Je suis rassasié, merci !",tip:"Répète-le en souriant, la main sur le ventre.",g:"f"},
+{c:"Un tito te tend le verre qui tourne :",tl:"Tagay!",fr:"Santé, à ton tour !",a:"Tagay! Salamat po.",af:"Santé ! Merci.",tip:"Tu bois d'un coup et tu rends le verre."},
+{c:"Tout le monde te parle en même temps, très vite.",tl:"",fr:"",a:"Dahan-dahan lang po, konti lang ang Tagalog ko.",af:"Doucement s'il vous plaît, je parle juste un peu tagalog.",tip:""},
+{c:"Il est tard, vous partez.",tl:"",fr:"",a:"Alis na po kami. Salamat po, ingat po kayo!",af:"On y va. Merci, prenez soin de vous !",tip:"Prévois vingt minutes : dire au revoir est un événement en soi."},
+{c:"La lola, qui a cuisiné toute la journée :",tl:"Masarap ba?",fr:"C'est bon ?",a:"Opo, ang sarap po!",af:"Oui, c'est délicieux !",tip:"",g:"f"},
+{c:"Une cousine que tu ne connais pas :",tl:"Taga-saan ka?",fr:"Tu viens d'où ?",a:"Taga-France po ako.",af:"Je viens de France.",tip:""},
+{c:"Un cousin te colle le micro dans la main :",tl:"Kanta ka!",fr:"Chante !",a:"Sige, isa lang!",af:"OK, une seule !",tip:"Refuser est impossible. Mal chanter est parfaitement accepté."},
+{c:"Une tita, les yeux brillants :",tl:"Mahal mo ba siya?",fr:"Tu l'aimes ?",a:"Opo, mahal na mahal ko po siya.",af:"Oui, je l'aime énormément.",tip:""},
+{c:"Une tita te pince la joue :",tl:"Ang gwapo mo naman!",fr:"Qu'est-ce que t'es beau !",a:"Naku, salamat po!",af:"Oh, merci !",tip:""},
+{c:"Un tito, entre deux bouchées :",tl:"Gaano na kayo katagal?",fr:"Ça fait combien de temps, vous deux ?",a:"Dalawang taon na po.",af:"Ça fait deux ans.",tip:""},
+{c:"Tu n'as rien compris à ce que la tita vient de dire.",tl:"",fr:"",a:"Pasensya na po, pakiulit po.",af:"Excusez-moi, vous pouvez répéter ?",tip:""}
+];
+
+const ALL=[];DECKS.forEach(d=>d.items.forEach(i=>ALL.push({k:i[0],tl:i[0],fr:i[1],n:i[2],d:d.id})));
+const IV=[0,6e4,6e5,864e5,3*864e5,7*864e5,21*864e5];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+let S={c:{},days:[]};
+try{const r=JSON.parse(localStorage.getItem("tagalog-v1"));if(r&&r.c)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem("tagalog-v1",JSON.stringify(S))}catch(e){}};
+function grade(k,ok){
+  const c=S.c[k]||{b:0};
+  c.b=ok?Math.min(6,c.b?c.b+1:2):1; c.d=Date.now()+IV[c.b]; S.c[k]=c;
+  const t=day(Date.now()); if(!S.days.includes(t))S.days.push(t); save();
+}
+function streak(){let n=0,t=Date.now();if(!S.days.includes(day(t)))t-=864e5;while(S.days.includes(day(t))){n++;t-=864e5}return n}
+
+/* Voix */
+let voice=null;const canSpeak="speechSynthesis" in window;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^(fil|tl)/i.test(x.lang))||v.find(x=>/^(id|ms)/i.test(x.lang))||null;
+  $("#voice-note").textContent=!v.length?"":voice&&/^(fil|tl)/i.test(voice.lang)?"Audio : voix filipino de ton appareil.":"Audio : pas de voix filipino sur cet appareil, la prononciation est approximative. Fais valider par ta copine."}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function say(t){if(!canSpeak||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)|…/g,"").replace(/\//g,","));
+  u.lang=voice?voice.lang:"fil-PH";if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+const spk=t=>canSpeak?'<button class="spk" data-a="say" data-v="'+esc(t)+'" aria-label="Écouter">'+SPK+"</button>":"";
+
+/* État des vues */
+let view="home",deckSel="all",dir=0,cq=[],ci=0,rev=false,done=0,qz=null,st=null;
+const pool=()=>deckSel==="all"?ALL:ALL.filter(x=>x.d===deckSel);
+const deckPick=()=>'<select id="deck-sel" aria-label="Thème"><option value="all">Tous les thèmes</option>'+DECKS.map(d=>'<option value="'+d.id+'"'+(d.id===deckSel?" selected":"")+">"+esc(d.name)+"</option>").join("")+"</select>";
+
+function buildQ(force){
+  const now=Date.now(),p=pool();
+  const due=p.filter(x=>S.c[x.k]&&S.c[x.k].d<=now).sort((a,b)=>S.c[a.k].d-S.c[b.k].d).slice(0,15);
+  cq=due.concat(p.filter(x=>!S.c[x.k]).slice(0,Math.min(8,15-due.length)));
+  if(!cq.length&&force)cq=shuf(p).slice(0,10);
+  ci=0;rev=false;done=0;
+}
+
+function home(){
+  const now=Date.now(),seen=ALL.filter(x=>S.c[x.k]).length,mas=ALL.filter(x=>(S.c[x.k]||{}).b>=4).length,
+    due=ALL.filter(x=>S.c[x.k]&&S.c[x.k].d<=now).length,sk=streak();
+  $("#v-home").innerHTML='<div><p class="label" style="margin-bottom:8px">Tagalog, survie en famille</p><h1>Kumusta!</h1></div>'+
+  '<p class="muted">Objectif : comprendre les titas et savoir quoi répondre à la prochaine soirée. Dix minutes par jour suffisent.</p>'+
+  '<div class="stats"><div><b>'+seen+'<span class="muted small"> / '+ALL.length+'</span></b><span class="small muted">phrases vues</span></div><div><b>'+mas+'</b><span class="small muted">maîtrisées</span></div><div><b>'+sk+'</b><span class="small muted">jour'+(sk>1?"s":"")+" d'affilée</span></div></div>"+
+  '<div class="row"><button class="btn pri" data-a="start" data-v="all">'+(due?"Réviser "+due+" carte"+(due>1?"s":""):seen?"Apprendre du nouveau":"Commencer")+'</button><button class="btn sun" data-a="go" data-v="situ">Simuler la soirée</button></div>'+
+  '<div><p class="label">Thèmes</p><div class="decks">'+DECKS.map(d=>{const n=d.items.filter(i=>S.c[i[0]]).length;
+    return '<button class="deck" data-a="start" data-v="'+d.id+'"><b>'+esc(d.name)+'</b><span class="n">'+n+"/"+d.items.length+'</span><span class="small muted">'+esc(d.sub)+'</span><span class="meter"><i style="width:'+(100*n/d.items.length)+'%"></i></span></button>'}).join("")+"</div></div>";
+}
+
+function cards(){
+  const el=$("#v-cards"),top='<div class="bar">'+deckPick()+'<button class="chip" data-a="dir">'+(dir?"Français → Tagalog":"Tagalog → Français")+"</button></div>";
+  if(ci>=cq.length){
+    el.innerHTML=top+"<h2>"+(done?"Session terminée":"Rien à réviser pour l'instant")+'</h2><p class="muted">'+(done?done+" carte"+(done>1?"s":"")+" passée"+(done>1?"s":"")+". Les cartes ratées reviennent vite, les autres s'espacent sur plusieurs jours.":"Tes cartes reviendront quand il sera temps de les revoir.")+
+    '</p><div class="row"><button class="btn pri" data-a="more">Continuer</button><button class="btn" data-a="go" data-v="quiz">Passer au quiz</button></div>';return}
+  const c=cq[ci],q=dir?c.fr:c.tl,isNew=!S.c[c.k];
+  el.innerHTML=top+'<p class="label">Carte '+(ci+1)+" sur "+cq.length+(isNew?" · nouvelle":"")+"</p>"+
+  '<div class="sign" data-a="flip" role="button" tabindex="0">'+((!dir||rev)?spk(c.tl):"")+
+    (rev?'<span class="d">'+esc(c.tl)+'</span><span class="fr">'+esc(c.fr)+"</span>":'<span class="d">'+esc(q)+'</span><span class="hint">Touche pour voir la réponse</span>')+"</div>"+
+  (rev?(c.n?'<p class="note">'+esc(c.n)+"</p>":"")+'<div class="row"><button class="btn no" data-a="g0">À revoir</button><button class="btn yes" data-a="g1">Je savais</button></div>'
+      :'<button class="btn pri" data-a="flip">Voir la réponse</button>');
+}
+
+function newQuiz(){qz={items:shuf(pool()).slice(0,10),i:0,score:0,pick:null};nextQ()}
+function nextQ(){if(qz.i>=qz.items.length)return;const it=qz.items[qz.i];qz.dir=Math.random()<.5?0:1;qz.pick=null;
+  const src=pool().length>=4?pool():ALL;
+  qz.opts=shuf([it].concat(shuf(src.filter(x=>x.k!==it.k&&x.fr!==it.fr)).slice(0,3)))}
+function quiz(){
+  const el=$("#v-quiz");if(!qz)newQuiz();
+  const top='<div class="bar">'+deckPick()+'<span class="small muted">Score '+qz.score+"</span></div>";
+  if(qz.i>=qz.items.length){const n=qz.items.length;
+    el.innerHTML=top+"<h2>"+qz.score+" sur "+n+'</h2><p class="muted">'+(qz.score>=n-1?"Magaling! Les titas vont être impressionnées.":qz.score>=n/2?"Pwede na. Encore un tour et ça rentre.":"Hay naku. Repasse par les cartes, puis reviens.")+
+    '</p><div class="row"><button class="btn pri" data-a="quiz-new">Rejouer</button><button class="btn" data-a="go" data-v="cards">Réviser les cartes</button></div>';return}
+  const it=qz.items[qz.i],ans=qz.pick!==null;
+  el.innerHTML=top+'<p class="label">Question '+(qz.i+1)+" sur "+qz.items.length+"</p>"+
+  '<div class="sign">'+(qz.dir?"":spk(it.tl))+'<span class="label">'+(qz.dir?"Comment tu dis":"Ça veut dire quoi")+'</span><span class="d">'+esc(qz.dir?it.fr:it.tl)+"</span></div>"+
+  '<div class="opts">'+qz.opts.map((o,i)=>'<button class="opt'+(ans?(o===it?" ok":i===qz.pick?" ko":""):"")+'" data-a="qa" data-v="'+i+'"'+(ans?" disabled":"")+">"+esc(qz.dir?o.tl:o.fr)+(ans?"<small>"+esc(qz.dir?o.fr:o.tl)+"</small>":"")+"</button>").join("")+"</div>"+
+  (ans?(it.n?'<p class="note">'+esc(it.n)+"</p>":"")+'<button class="btn pri" data-a="q-next">'+(qz.i+1<qz.items.length?"Suivant":"Voir le score")+"</button>":"");
+}
+
+function newSitu(){st={items:shuf(SITU),i:0,score:0,pick:null,tr:false};nextS()}
+function nextS(){if(st.i>=st.items.length)return;const it=st.items[st.i];st.pick=null;st.tr=false;
+  st.opts=shuf([it].concat(shuf(SITU.filter(x=>x!==it&&!(it.g&&x.g===it.g))).slice(0,2)))}
+function situ(){
+  const el=$("#v-situ");if(!st)newSitu();
+  if(st.i>=st.items.length){const n=st.items.length;
+    el.innerHTML="<h2>Soirée terminée : "+st.score+" sur "+n+'</h2><p class="muted">'+(st.score>=n-2?"Tu es prêt. La lola va t'adorer.":"Refais un tour : ce sont exactement les échanges que tu vas vivre.")+'</p><button class="btn pri" data-a="situ-new">Refaire la soirée</button>';return}
+  const it=st.items[st.i],ans=st.pick!==null;
+  el.innerHTML='<div class="bar"><h2>La soirée</h2><span class="small muted">Scène '+(st.i+1)+" sur "+st.items.length+"</span></div>"+
+  '<p class="ctx">'+esc(it.c)+"</p>"+
+  (it.tl?'<div class="sign">'+spk(it.tl)+'<span class="d">'+esc(it.tl)+"</span>"+((ans||st.tr)?'<span class="fr">'+esc(it.fr)+"</span>":'<span class="hint">Essaie de comprendre avant de répondre</span>')+"</div>"+
+    (ans||st.tr?"":'<button class="chip" data-a="tr">Je sèche, traduis</button>'):"")+
+  '<p class="label">Tu réponds</p><div class="opts">'+st.opts.map((o,i)=>'<button class="opt'+(ans?(o===it?" ok":i===st.pick?" ko":""):"")+'" data-a="sa" data-v="'+i+'"'+(ans?" disabled":"")+">"+esc(o.a)+(ans?"<small>"+esc(o.af)+"</small>":"")+"</button>").join("")+"</div>"+
+  (ans?(it.tip?'<p class="note">'+esc(it.tip)+"</p>":"")+'<div class="row">'+(canSpeak?'<button class="btn" data-a="say" data-v="'+esc(it.a)+'">Écouter la réponse</button>':"")+'<button class="btn pri" data-a="s-next">Scène suivante</button></div>':"");
+}
+
+function list(){
+  const q=$("#q").value.trim().toLowerCase();
+  const h=DECKS.map(d=>{const r=d.items.filter(i=>!q||(i[0]+" "+i[1]).toLowerCase().includes(q));
+    return r.length?'<p class="label" style="margin-top:18px">'+esc(d.name)+"</p>"+r.map(i=>'<div class="entry"><div><b>'+esc(i[0])+'</b><span class="muted">'+esc(i[1])+"</span></div>"+spk(i[0])+"</div>").join(""):""}).join("");
+  $("#list-body").innerHTML=h||'<p class="muted">Rien trouvé. Demande-lui : « Ano sa Tagalog ang… ? »</p>';
+}
+
+const R={home,cards,quiz,situ,list};
+function go(v){view=v;["home","cards","quiz","situ","list"].forEach(n=>$("#v-"+n).hidden=n!==v);
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+  if(v==="cards"&&!cq.length)buildQ();R[v]();window.scrollTo(0,0)}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+  if(a==="say")return say(v);
+  if(a==="go")return go(v);
+  if(a==="start"){deckSel=v;qz=null;buildQ(true);return go("cards")}
+  if(a==="dir"){dir=1-dir;rev=false;return cards()}
+  if(a==="flip"){if(!rev){rev=true;cards();if(cq[ci])say(cq[ci].tl)}return}
+  if(a==="g0"||a==="g1"){const c=cq[ci],ok=a==="g1";grade(c.k,ok);if(!ok&&cq.length<40)cq.push(c);done++;ci++;rev=false;return cards()}
+  if(a==="more"){buildQ(true);return cards()}
+  if(a==="quiz-new"){newQuiz();return quiz()}
+  if(a==="qa"){const it=qz.items[qz.i];qz.pick=+v;const ok=qz.opts[qz.pick]===it;if(ok)qz.score++;grade(it.k,ok);quiz();return say(it.tl)}
+  if(a==="q-next"){qz.i++;nextQ();return quiz()}
+  if(a==="tr"){st.tr=true;return situ()}
+  if(a==="sa"){const it=st.items[st.i];st.pick=+v;if(st.opts[st.pick]===it)st.score++;return situ()}
+  if(a==="s-next"){st.i++;nextS();return situ()}
+  if(a==="situ-new"){newSitu();return situ()}
+  if(a==="reset"){if(t.dataset.sure){S={c:{},days:[]};save();cq=[];qz=null;delete t.dataset.sure;t.textContent="Remettre ma progression à zéro";return go("home")}
+    t.dataset.sure=1;t.textContent="Sûr ? Touche encore pour tout effacer";return}
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".sign[data-a]")){e.preventDefault();e.target.click()}});
+document.addEventListener("change",e=>{if(e.target.id==="deck-sel"){deckSel=e.target.value;if(view==="cards"){buildQ(true);cards()}else{newQuiz();quiz()}}});
+$("#q").addEventListener("input",list);
+go("home");
+</script>
