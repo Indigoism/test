@@ -70,7 +70,7 @@ select{border:1.5px solid var(--line);background:var(--surface);border-radius:99
 .opt.ko{border-color:var(--red);background:var(--red-bg);color:var(--red)}
 .opt:disabled{cursor:default;opacity:1}
 .ctx{font-style:italic;color:var(--muted)}
-input[type=search]{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px}
+input[type=search],input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px}
 .entry{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .entry div{flex:1;min-width:0}
 .entry b{display:block;overflow-wrap:anywhere}
@@ -83,6 +83,12 @@ tr{border-bottom:1px solid var(--line)}
 th{text-align:left;font-weight:700;padding:9px 14px 9px 0;vertical-align:top;white-space:nowrap}
 td{padding:9px 0;color:var(--muted)}
 .tw{overflow-x:auto}
+.vt{font-size:.875rem}
+.vt td,.vt th{white-space:nowrap;padding-right:10px}
+.vt td{color:var(--ink)}
+.tw th b{color:var(--link)}
+.vt th small{display:block;font-weight:400;color:var(--muted);white-space:normal;min-width:76px}
+input:disabled{opacity:.6}
 .gl{display:block;font-size:.82rem;color:var(--link);font-style:italic}
 .lesson p{max-width:60ch}
 .tiles{display:flex;flex-wrap:wrap;gap:8px}
@@ -561,6 +567,150 @@ x:[
 {q:"Tu n'as attrapé que « …mo ba…? » dans une phrase. C'est…",o:["une question qui te concerne","un ragot sur quelqu'un","un ordre pour quelqu'un d'autre"],e:"mo = toi, ba = question. Réponds « Pakiulit po? » pour la faire répéter."}]}
 ];
 
+/* ===== Les bases : briques + exercices générés ===== */
+const rnd=a=>a[Math.random()*a.length|0];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const link=s=>s+(/n$/.test(s)?"g":"ng");
+const el=s=>s.replace(/\bde ([aeiouyhéèê])/g,"d'$1").replace(/\bque (il|ils)\b/g,"qu'$1");
+const P=[
+["ako","ko","je","je suis","j'ai","je ne suis pas","je n'ai pas","je vais","je veux","je ne veux pas","je dois","mon","ma","Moi","",0],
+["ka","mo","tu","tu es","tu as","tu n'es pas","tu n'as pas","tu vas","tu veux","tu ne veux pas","tu dois","ton","ta","Toi","",0],
+["siya","niya","il ou elle","il est","il a","il n'est pas","il n'a pas","il va","il veut","il ne veut pas","il doit","son","sa","Lui","",0],
+["tayo","natin","nous (toi compris)","nous sommes","nous avons","nous ne sommes pas","nous n'avons pas","nous allons","nous voulons","nous ne voulons pas","nous devons","notre","notre","Nous"," (toi compris)",1],
+["kami","namin","nous (sans toi)","nous sommes","nous avons","nous ne sommes pas","nous n'avons pas","nous allons","nous voulons","nous ne voulons pas","nous devons","notre","notre","Nous"," (sans toi)",1],
+["kayo","niyo","vous","vous êtes","vous avez","vous n'êtes pas","vous n'avez pas","vous allez","vous voulez","vous ne voulez pas","vous devez","votre","votre","Vous","",1],
+["sila","nila","ils ou elles","ils sont","ils ont","ils ne sont pas","ils n'ont pas","ils vont","ils veulent","ils ne veulent pas","ils doivent","leur","leur","Eux","",1]
+].map(a=>({n:a[0],g:a[1],lb:a[2],e:a[3],a:a[4],ne:a[5],na:a[6],v:a[7],w:a[8],nw:a[9],d:a[10],pm:a[11],pf:a[12],em:a[13],x:a[14],pl:a[15]}));
+/* [tagalog, français (* = se dit avec « avoir »), pluriel irrégulier] */
+const ADJ=[["pagod","fatigué"],["gutom","*faim"],["busog","rassasié"],["uhaw","*soif"],["antok","*sommeil"],["takot","*peur"],["masaya","content"],["malungkot","triste"],["galit","fâché"],["lasing","bourré"],["handa","prêt"],["busy","occupé"],["mabait","gentil"],["gwapo","beau","x"],["sigurado","sûr"]];
+const NOUN=[["nanay","mère","f"],["tatay","père","m"],["bahay","maison","f"],["pangalan","nom","m"],["kaibigan","ami","m"],["aso","chien","m"],["kotse","voiture","f"],["trabaho","travail","m"],["pamilya","famille","f"],["lola","grand-mère","f"],["telepono","téléphone","m"],["pera","argent","m"]];
+const WANT=[["kape","du café","de café"],["tubig","de l'eau","d'eau"],["kanin","du riz","de riz"],["adobo","de l'adobo","d'adobo"],["beer","de la bière","de bière"],["tulong","de l'aide","d'aide"],["pera","de l'argent","d'argent"]];
+const HAVE=[["pera","de l'argent","d'argent"],["tanong","une question","de question"],["trabaho","du travail","de travail"],["oras","du temps","de temps"],["kotse","une voiture","de voiture"],["anak","un enfant","d'enfant"],["problema","un problème","de problème"]];
+/* [racine, infinitif fr, participe, auxiliaire être ?, infinitif, fini, en cours, à venir, famille] */
+const V=[
+["kain","manger","mangé",0,"kumain","kumain","kumakain","kakain","u"],
+["inom","boire","bu",0,"uminom","uminom","umiinom","iinom","u"],
+["punta","aller","allé",1,"pumunta","pumunta","pumupunta","pupunta","u"],
+["uwi","rentrer","rentré",1,"umuwi","umuwi","umuuwi","uuwi","u"],
+["alis","partir","parti",1,"umalis","umalis","umaalis","aalis","u"],
+["dating","arriver","arrivé",1,"dumating","dumating","dumarating","darating","u"],
+["bili","acheter","acheté",0,"bumili","bumili","bumibili","bibili","u"],
+["kanta","chanter","chanté",0,"kumanta","kumanta","kumakanta","kakanta","u"],
+["tawa","rire","ri",0,"tumawa","tumawa","tumatawa","tatawa","u"],
+["tulong","aider","aidé",0,"tumulong","tumulong","tumutulong","tutulong","u"],
+["gawa","faire, fabriquer","fait",0,"gumawa","gumawa","gumagawa","gagawa","u"],
+["luto","cuisiner","cuisiné",0,"magluto","nagluto","nagluluto","magluluto","m"],
+["aral","étudier","étudié",0,"mag-aral","nag-aral","nag-aaral","mag-aaral","m"],
+["trabaho","travailler","travaillé",0,"magtrabaho","nagtrabaho","nagtatrabaho","magtatrabaho","m"],
+["salita","parler","parlé",0,"magsalita","nagsalita","nagsasalita","magsasalita","m"],
+["laro","jouer","joué",0,"maglaro","naglaro","naglalaro","maglalaro","m"],
+["bayad","payer","payé",0,"magbayad","nagbayad","nagbabayad","magbabayad","m"],
+["hintay","attendre","attendu",0,"maghintay","naghintay","naghihintay","maghihintay","m"],
+["tulog","dormir","dormi",0,"matulog","natulog","natutulog","matutulog","m"],
+["nood","regarder (un film, la télé)","regardé",0,"manood","nanood","nanonood","manonood","m"]];
+const others=(arr,x,n)=>shuf(arr.filter(y=>y!==x)).slice(0,n);
+const adjFr=(A,p,neg,adv)=>{const av=A[1][0]==="*",b=av?A[1].slice(1):A[1]+(p.pl?(A[2]||"s"):"");return (neg?(av?p.na:p.ne):(av?p.a:p.e))+(adv?" "+adv:"")+" "+b};
+const fin=(s,p,q)=>cap(el(s))+(q?" ?":".")+(p&&p.x||"");
+const qcm=(q,good,bad,e)=>({q,o:[good].concat(bad),e});
+
+function gen1(){const p=rnd(P),r=Math.random(),tl=p.n==="ka"?"ikaw / ka":p.n;
+  if(r<.35)return qcm("« "+tl+" » veut dire…",p.lb,others(P,p,2).map(x=>x.lb),"");
+  if(r<.7)return qcm("Comment dit-on « "+p.lb+" » ?",tl,others(P,p,2).map(x=>x.n==="ka"?"ikaw / ka":x.n),"");
+  const A=rnd(ADJ.slice(0,3));return {f:fin(adjFr(A,p),p),w:cap(A[0])+" "+p.n,d:others(P,p,2).map(x=>x.n)}}
+function gen2(){const p=rnd(P),N=rnd(NOUN),fr=x=>(N[2]==="f"?x.pf:x.pm)+" "+N[1]+x.x;
+  if(Math.random()<.3){const o=shuf(P.filter(x=>x!==p&&fr(x)!==fr(p))).slice(0,2);return qcm("« "+N[0]+" "+p.g+" » veut dire…",fr(p),o.map(fr),"")}
+  return {f:fr(p),w:N[0]+" "+p.g,d:others(P,p,2).map(x=>x.g).concat(p.n)}}
+function gen3(){const p=rnd(P),A=rnd(ADJ),k=rnd(["a","a","n","q"]),
+  tl=(A,p,k)=>k==="a"?cap(A[0])+" "+p.n:k==="n"?"Hindi "+p.n+" "+A[0]:cap(A[0])+(p.n==="ka"?" ka ba":" ba "+p.n),
+  fr=(A,p,k)=>fin(adjFr(A,p,k==="n"),p,k==="q");
+  if(Math.random()<.25){const p2=others(P,p,1)[0];return qcm("« "+tl(A,p,k)+(k==="q"?"?":".")+" » veut dire…",fr(A,p,k),[fr(A,p2,k),fr(A,p,k==="n"?"a":"n")],"")}
+  return {f:fr(A,p,k),w:tl(A,p,k),d:[others(ADJ,A,1)[0][0],others(P,p,1)[0].n,k==="n"?"ba":"hindi"]}}
+const VINF=V.filter(v=>!/,|\(/.test(v[1])&&v[0]!=="aral");
+function gen4(){const p=rnd(P),k=rnd(["gusto","ayaw","kailangan"]),r=Math.random();
+  if(r<.4){const N=rnd(WANT),w=k==="ayaw"?(p.g==="ko"?"Ayoko":"Ayaw "+p.g):cap(k)+" "+p.g;
+    return {f:fin((k==="gusto"?p.w+" "+N[1]:k==="ayaw"?p.nw+" "+N[2]:p.a+" besoin "+N[2]),p),w:w+" ng "+N[0],d:[p.n,others(WANT,N,1)[0][0],k==="gusto"?"ayaw":"gusto"]}}
+  if(r<.7){const v=rnd(VINF),g=link(p.g),w=k==="ayaw"?(p.g==="ko"?"Ayokong":"Ayaw "+g):cap(k)+" "+g;
+    return {f:fin((k==="gusto"?p.w:k==="ayaw"?p.nw:p.d)+" "+v[1],p),w:w+" "+v[4],d:[p.n,others(VINF,v,1)[0][4],"ng"]}}
+  const N=rnd(HAVE),neg=Math.random()<.5;
+  return {f:fin(neg?p.na+" "+N[2]:p.a+" "+N[1],p),w:neg?"Wala "+link(p.n)+" "+N[0]:"May "+N[0]+" "+p.n,d:[neg?"may":"wala",others(HAVE,N,1)[0][0],p.g]}}
+const ASP=["finie","en cours","pas encore commencée"];
+function genV(fam){const L=V.filter(v=>v[8]===fam);return function(){
+  const v=rnd(L),a=rnd([0,1,2]),form=v[5+a],r=Math.random(),fr1=v[1].split(/,| \(/)[0];
+  if(r<.3)return qcm("Tu entends « "+form+" » ("+fr1+"). L'action est…",ASP[a],ASP.filter((x,i)=>i!==a),fam==="u"?"-um- seul = fini · -um- + syllabe doublée = en cours · syllabe doublée seule = à venir.":"nag- = fini · nag- + syllabe doublée = en cours · mag- + syllabe doublée = à venir (na- / ma- pour les verbes en ma-).");
+  if(r<.5)return qcm("Racine « "+v[0]+" » ("+fr1+"). Quelle est la forme « "+["finie","en cours","à venir"][a]+" » ?",form,[0,1,2].filter(i=>i!==a).map(i=>v[5+i]),"");
+  const p=rnd(P.filter(x=>x.n!=="kayo")),fr=a===0?(v[3]?p.e+" "+v[2]+(p.pl?"s":""):p.a+" "+v[2]):a===1?p.e+" en train de "+fr1:p.v+" "+fr1;
+  return {f:fin(fr,p),w:cap(form)+" "+p.n,d:[0,1,2].filter(i=>i!==a).map(i=>v[5+i]).concat(others(P,p,1)[0].n)}}}
+const FIXED7=[
+qcm("« Wala na. »","Il n'y en a plus.",["Il n'y en a pas encore.","Il y en a encore."],"na = c'est fait, c'est fini."),
+qcm("« Wala pa. »","Il n'y en a pas encore.",["Il n'y en a plus.","Il y en a aussi."],"pa = encore."),
+qcm("« Meron pa. »","Il y en a encore.",["Il n'y en a plus.","Il y en a déjà."],""),
+qcm("« Ayoko na. »","Je n'en veux plus.",["Je n'en veux pas encore.","J'en veux aussi."],""),
+qcm("« Gusto ko pa. »","J'en veux encore.",["Je n'en veux plus.","J'en veux juste un."],""),
+qcm("« Gusto ko rin. »","J'en veux aussi.",["J'en veux encore.","Je n'en veux plus."],"din / rin = aussi."),
+qcm("« Kain muna tayo. »","Mangeons d'abord.",["On a déjà mangé.","On mange encore."],"muna = d'abord.")];
+function gen7(){if(Math.random()<.3)return Object.assign({},rnd(FIXED7));
+  const p=rnd(P.slice(0,3)),A=rnd(ADJ),k=rnd(["na","pa","lang","din","daw"]),vow=/[aeiouy]$/.test(p.n==="ka"?"ka":A[0]),
+    pt=k==="din"?(vow?"rin":"din"):k==="daw"?(vow?"raw":"daw"):k,
+    tl=cap(A[0])+(p.n==="ka"?" ka "+pt:" "+pt+" "+p.n),
+    fr=k==="din"?p.em+" aussi, "+adjFr(A,p):k==="daw"?"il paraît que "+adjFr(A,p):adjFr(A,p,0,{na:"déjà",pa:"encore",lang:"juste"}[k]);
+  return {f:fin(fr,p),w:tl,d:shuf(["na","pa","lang","ba"].filter(x=>x!==pt)).slice(0,2).concat(others(P.slice(0,3),p,1)[0].n)}}
+
+const pe=p=>["ex",p.n==="ka"?"ikaw / ka":p.n,p.lb,""];
+const BASES=[
+{t:"Je, tu, il, nous…",g:"Sept mots à connaître par cœur avant tout le reste.",gen:gen1,b:[
+["p","En tagalog le verbe ne change <b>jamais</b> selon la personne. Tout repose donc sur ces sept petits mots. Écoute-les, répète-les à voix haute."]].concat(P.map(pe),[
+["tip","<b>ikaw</b> s'emploie seul ou en début de phrase (« Ikaw? » = et toi ?). Après un autre mot, il devient <b>ka</b>."],
+["tip","Deux « nous » : <b>tayo</b> inclut la personne à qui tu parles, <b>kami</b> l'exclut. « Kain tayo » = mangeons ensemble. « Kain kami » = nous, on mange (pas toi)."],
+["p","Le pronom se place <b>après</b> ce qu'on dit :"],
+["ex","Pagod ako.","Je suis fatigué.","fatigué · je"],["ex","Pagod sila.","Ils sont fatigués.","fatigué · ils"]])},
+{t:"Mon, ton, son…",g:"Le deuxième jeu de pronoms : la possession.",gen:gen2,b:[
+["p","Pour dire à qui est quelque chose, il y a un second jeu de sept mots. Ils se placent <b>après</b> le nom."],
+["tb",P.map(p=>[p.g,(p.pm===p.pf?p.pm:p.pm+", "+p.pf)+(p.x||"")])],
+["ex","bahay ko","ma maison","maison · de-moi"],["ex","nanay mo","ta mère","mère · de-toi"],["ex","pangalan niya","son nom","nom · de-lui/elle"],["ex","pamilya namin","notre famille (sans toi)",""],
+["p","Les noms utilisés dans l'entraînement :"],
+["tb",NOUN.map(n=>[n[0],n[1]])],
+["tip","Ces mêmes mots (ko, mo, niya…) servent aussi de « je, tu, il » après gusto, ayaw, kailangan. Tu le verras deux étapes plus loin."]]},
+{t:"Dire comment on est",g:"Quinze états, trois moules : tes premières vraies phrases.",gen:gen3,b:[
+["p","Pas de verbe « être ». Tu poses l'état, puis la personne. Avec quinze mots et les sept pronoms, ça fait déjà plus de cent phrases."],
+["tb",ADJ.map(a=>[a[0],a[1][0]==="*"?"avoir "+a[1].slice(1):a[1]])],
+["p","Moule 1, l'affirmation : <b>état + pronom</b>"],["ex","Gutom ako.","J'ai faim.","affamé · je"],
+["p","Moule 2, la négation : <b>Hindi + pronom + état</b>"],["ex","Hindi ako gutom.","Je n'ai pas faim.","pas · je · affamé"],
+["p","Moule 3, la question : on ajoute <b>ba</b>. Il passe après ka, mais avant les autres pronoms."],
+["ex","Gutom ka ba?","Tu as faim ?","affamé · tu · ?"],["ex","Gutom ba siya?","Il a faim ?","affamé · ? · il"],["ex","Gutom ba sila?","Ils ont faim ?",""]]},
+{t:"Vouloir, devoir, avoir",g:"Six mots qui ne se conjuguent pas du tout.",gen:gen4,b:[
+["p","Ces mots sont invariables. Attention : avec eux, « je, tu, il » se disent avec le <b>deuxième</b> jeu (ko, mo, niya…)."],
+["tb",[["gusto","vouloir, aimer"],["ayaw","ne pas vouloir"],["kailangan","devoir, avoir besoin"],["pwede","pouvoir, être possible"],["may","avoir, il y a"],["wala","ne pas avoir, il n'y a pas"]]],
+["p","Avec une chose : <b>mot + pronom + ng + chose</b>"],
+["ex","Gusto ko ng kape.","Je veux du café.","voulu · par-moi · du café"],["ex","Kailangan niya ng tulong.","Il a besoin d'aide.",""],
+["ex","Ayoko ng beer.","Je ne veux pas de bière.","ayaw + ko se soudent en ayoko"],
+["p","Avec une action : le pronom prend une liaison <b>-ng</b> (ou <b>-g</b> s'il finit par n), puis le verbe."],
+["ex","Gusto kong kumain.","Je veux manger.","ko + ng"],["ex","Kailangan mong umuwi.","Tu dois rentrer.","mo + ng"],["ex","Ayaw nilang maglaro.","Ils ne veulent pas jouer.","nila + ng"],["ex","Gusto naming kumanta.","Nous voulons chanter (sans toi).","namin + g"],
+["p","Avoir : <b>May + chose + pronom</b>. Ne pas avoir : <b>Wala + pronom-ng + chose</b>."],
+["ex","May tanong ako.","J'ai une question.",""],["ex","Wala akong pera.","Je n'ai pas d'argent.","ako + ng"],["ex","Wala silang kotse.","Ils n'ont pas de voiture.",""],
+["tb",WANT.concat(HAVE.slice(1)).map(n=>[n[0],n[1]])]]},
+{t:"Les verbes en -um-",g:"Onze verbes courants, trois formes chacun.",gen:genV("u"),b:[
+["p","Un verbe tagalog ne dit pas <i>qui</i> agit, il dit <i>où en est</i> l'action : finie, en cours, à venir. On part d'une racine et on applique toujours la même recette."],
+["p","Recette pour la famille <b>-um-</b>, avec la racine <b>kain</b> (manger) :"],
+["tb",[["k<b>um</b>ain","infinitif et fini : on glisse -um- devant la première voyelle"],["k<b>um</b>a<b>ka</b>in","en cours : -um- + première syllabe doublée"],["<b>ka</b>kain","à venir : première syllabe doublée, sans -um-"]]],
+["p","Si la racine commence par une voyelle, -um- se met devant : <b>inom</b> → uminom, umiinom, iinom."],
+["ex","Kumain ako.","J'ai mangé.","a-mangé · je"],["ex","Kumakain siya.","Il est en train de manger.",""],["ex","Kakain tayo.","Nous allons manger (toi compris).",""],
+["p","Les onze verbes de cette étape :"],["vt","u"],
+["tip","À l'oreille : une syllabe doublée veut dire que ce n'est pas fini. Si en plus tu entends -um-, c'est en train de se passer."]]},
+{t:"Les verbes en mag- et ma-",g:"Neuf verbes de plus, avec une recette encore plus simple.",gen:genV("m"),b:[
+["p","Ici on colle un préfixe devant la racine. <b>m-</b> veut dire pas commencé, <b>n-</b> veut dire commencé. La syllabe doublée veut toujours dire pas fini."],
+["tb",[["<b>mag</b>luto","infinitif, ordre : cuisiner"],["<b>nag</b>luto","fini : a cuisiné"],["<b>nag</b>lu<b>lu</b>to","en cours : cuisine"],["<b>mag</b>lu<b>lu</b>to","à venir : va cuisiner"]]],
+["p","Quelques verbes prennent <b>ma- / na-</b> au lieu de mag- / nag-. Même logique : matulog, natulog, natutulog, matutulog."],
+["ex","Nagluto si Lola.","Lola a cuisiné.",""],["ex","Nag-aaral ako.","Je suis en train d'étudier.",""],["ex","Matutulog sila.","Ils vont dormir.",""],
+["p","Les neuf verbes de cette étape :"],["vt","m"],
+["tip","Il existe d'autres familles de verbes, où « je » se dit ko. Tu les rencontreras dans le cours (leçon 10). Avec ces vingt-là, tu peux déjà raconter ta journée."]]},
+{t:"Les mini-mots",g:"Na, pa, lang, din, daw : une syllabe qui change le sens.",gen:gen7,b:[
+["p","Ces particules se glissent juste après le premier mot de la phrase. Seule exception : elles passent <b>après ka</b>."],
+["tb",[["na","déjà, maintenant, ça y est"],["pa","encore"],["lang","juste, seulement"],["din / rin","aussi (rin après une voyelle)"],["daw / raw","paraît-il (raw après une voyelle)"],["muna","d'abord"]]],
+["ex","Pagod na ako.","Je suis déjà fatigué.","fatigué · déjà · je"],["ex","Pagod pa ako.","Je suis encore fatigué.",""],["ex","Pagod lang ako.","Je suis juste fatigué.",""],
+["ex","Pagod din ako.","Moi aussi, je suis fatigué.",""],["ex","Pagod daw siya.","Il paraît qu'il est fatigué.",""],
+["ex","Pagod ka na.","Tu es déjà fatigué.","après ka, pas avant"],["ex","Masaya rin siya.","Lui aussi, il est content.","rin, car masaya finit par une voyelle"]]}
+];
+
 const ALL=[];DECKS.forEach(d=>d.items.forEach(i=>ALL.push({k:i[0],tl:i[0],fr:i[1],n:i[2],d:d.id})));
 const IV=[0,6e4,6e5,864e5,3*864e5,7*864e5,21*864e5];
 const $=s=>document.querySelector(s);
@@ -569,9 +719,9 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const day=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-let S={c:{},days:[],l:{}};
+let S={c:{},days:[],l:{},b:{}};
 try{const r=JSON.parse(localStorage.getItem("tagalog-v1"));if(r&&r.c)S=r}catch(e){}
-S.l=S.l||{};
+S.l=S.l||{};S.b=S.b||{};
 const save=()=>{try{localStorage.setItem("tagalog-v1",JSON.stringify(S))}catch(e){}};
 function grade(k,ok){
   const c=S.c[k]||{b:0};
@@ -604,15 +754,16 @@ function buildQ(force){
 }
 
 function home(){
-  const now=Date.now(),seen=ALL.filter(x=>S.c[x.k]).length,nl=LESSONS.filter((x,i)=>S.l[i]).length,
-    due=ALL.filter(x=>S.c[x.k]&&S.c[x.k].d<=now).length,sk=streak();
-  let nx=LESSONS.findIndex((x,i)=>!S.l[i]);
+  const now=Date.now(),nl=LESSONS.filter((x,i)=>S.l[i]).length,nb=BASES.filter((x,i)=>S.b[i]).length,
+    due=ALL.filter(x=>S.c[x.k]&&S.c[x.k].d<=now).length,sk=streak(),xb=BASES.findIndex((x,i)=>!S.b[i]),xl=LESSONS.findIndex((x,i)=>!S.l[i]);
+  const cta=xb>=0?'<button class="btn pri" data-a="base" data-v="'+xb+'">'+(nb?"Bases "+(xb+1)+" : "+BASES[xb].t:"Commencer par les bases")+"</button>"
+    :xl>=0?'<button class="btn pri" data-a="lesson" data-v="'+xl+'">Leçon '+(xl+1)+" : "+LESSONS[xl].t+"</button>":"";
   $("#v-home").innerHTML='<div><p class="label" style="margin-bottom:8px">Tagalog, survie en famille</p><h1>Kumusta!</h1></div>'+
-  '<p class="muted">Chaque jour : une leçon pour comprendre comment la langue marche, puis les cartes pour retenir les phrases. Quand tu te sens prêt, teste-toi dans l\'onglet Soirée.</p>'+
-  '<div class="stats"><div><b>'+nl+'<span class="muted small"> / '+LESSONS.length+'</span></b><span class="small muted">leçons</span></div><div><b>'+seen+'<span class="muted small"> / '+ALL.length+'</span></b><span class="small muted">phrases vues</span></div><div><b>'+sk+'</b><span class="small muted">jour'+(sk>1?"s":"")+" d'affilée</span></div></div>"+
-  '<div class="row">'+(nx>=0?'<button class="btn pri" data-a="lesson" data-v="'+nx+'">'+(nl?"Leçon "+(nx+1)+" : "+LESSONS[nx].t:"Commencer la leçon 1")+"</button>":"")+
-  '<button class="btn'+(nx<0?" pri":"")+'" data-a="start" data-v="all">'+(due?"Réviser "+due+" carte"+(due>1?"s":""):"Apprendre des phrases")+"</button></div>"+
-  '<div><p class="label">Le cours</p><div class="decks">'+LESSONS.map((l,i)=>'<button class="deck" data-a="lesson" data-v="'+i+'"><b>'+(i+1)+". "+l.t+'</b><span class="n ok small">'+(S.l[i]?"Fait":"")+'</span><span class="small muted">'+l.g+"</span></button>").join("")+"</div></div>"+
+  '<p class="muted">D\'abord les briques (pronoms, états, verbes), une étape par jour, à refaire tant que ce n\'est pas automatique. Ensuite le cours pour les assembler. En parallèle, quelques cartes par jour pour les phrases de survie.</p>'+
+  '<div class="stats"><div><b>'+nb+'<span class="muted small"> / '+BASES.length+'</span></b><span class="small muted">bases</span></div><div><b>'+nl+'<span class="muted small"> / '+LESSONS.length+'</span></b><span class="small muted">leçons</span></div><div><b>'+sk+'</b><span class="small muted">jour'+(sk>1?"s":"")+" d'affilée</span></div></div>"+
+  '<div class="row">'+cta+'<button class="btn'+(cta?"":" pri")+'" data-a="start" data-v="all">'+(due?"Réviser "+due+" carte"+(due>1?"s":""):"Phrases de survie")+"</button></div>"+
+  '<div><p class="label">Étape 1 · Les bases, mot par mot</p><div class="decks">'+BASES.map((l,i)=>'<button class="deck" data-a="base" data-v="'+i+'"><b>'+(i+1)+". "+l.t+'</b><span class="n ok small">'+(S.b[i]?"Fait"+(S.b[i]>1?" ×"+S.b[i]:""):"")+'</span><span class="small muted">'+l.g+"</span></button>").join("")+"</div></div>"+
+  '<div><p class="label">Étape 2 · Le cours, pour assembler</p><div class="decks">'+LESSONS.map((l,i)=>'<button class="deck" data-a="lesson" data-v="'+i+'"><b>'+(i+1)+". "+l.t+'</b><span class="n ok small">'+(S.l[i]?"Fait":"")+'</span><span class="small muted">'+l.g+"</span></button>").join("")+"</div></div>"+
   '<div><p class="label">Phrases par thème</p><div class="decks">'+DECKS.map(d=>{const n=d.items.filter(i=>S.c[i[0]]).length;
     return '<button class="deck" data-a="start" data-v="'+d.id+'"><b>'+esc(d.name)+'</b><span class="n">'+n+"/"+d.items.length+'</span><span class="small muted">'+esc(d.sub)+'</span><span class="meter"><i style="width:'+(100*n/d.items.length)+'%"></i></span></button>'}).join("")+"</div></div>";
 }
@@ -621,25 +772,38 @@ function blk(b){
   if(b[0]==="p")return "<p>"+b[1]+"</p>";
   if(b[0]==="tip")return '<p class="note">'+b[1]+"</p>";
   if(b[0]==="tb")return '<div class="tw"><table>'+b[1].map(r=>"<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>").join("")+"</table></div>";
+  if(b[0]==="vt")return '<div class="tw"><table class="vt"><tr><th>Racine</th><th>'+(b[1]==="u"?"Fini, infinitif":"Fini")+'</th><th>En cours</th><th>À venir</th></tr>'+V.filter(v=>v[8]===b[1]).map(v=>"<tr><th>"+v[0]+"<small>"+v[1]+(b[1]==="u"?"":"<br>inf. "+v[4])+"</small></th><td>"+v[5]+"</td><td>"+v[6]+"</td><td>"+v[7]+"</td></tr>").join("")+"</table></div>";
   return '<div class="entry"><div><b>'+esc(b[1])+'</b><span class="muted">'+esc(b[2])+"</span>"+(b[3]?'<small class="gl">'+esc(b[3])+"</small>":"")+"</div>"+spk(b[1])+"</div>";
 }
-function setX(){const x=LESSONS[lx.i].x[lx.q[lx.qi]];lx.pick=null;lx.chk=false;lx.built=[];
-  if(x.w)lx.bank=shuf(x.w.split("|")[0].toLowerCase().split(" ").concat(x.d||[]));else lx.ord=shuf(x.o.map((o,i)=>i))}
+const norm=s=>s.toLowerCase().replace(/[?.!,'’\-]/g,"").replace(/\s+/g," ").trim();
+const okAns=(x,v)=>x.w.split("|").map(norm).includes(norm(v));
+const curL=()=>(lx.b?BASES:LESSONS)[lx.i];
+function startX(){const L=curL();lx.mode="ex";lx.qi=0;lx.ok=0;
+  if(L.gen){const seen={};lx.xs=[];for(let k=0;k<10;k++){let x,t=0;do{x=L.gen()}while(seen[x.f||x.q]&&++t<8);seen[x.f||x.q]=1;if(x.w&&k>5)x.ty=1;lx.xs.push(x)}}
+  else lx.xs=L.x.slice();
+  lx.n=lx.xs.length;setX()}
+function setX(){const x=lx.xs[lx.qi];lx.pick=null;lx.chk=false;lx.built=[];lx.val="";
+  if(x.w){const t=x.w.split("|")[0].toLowerCase().replace(/[?.!,]/g,"").split(" ");lx.bank=shuf(t.concat([...new Set((x.d||[]).map(d=>d.toLowerCase()))].filter(d=>!t.includes(d))))}
+  else lx.ord=shuf(x.o.map((o,i)=>i))}
+function judge(ok){const x=lx.xs[lx.qi];if(ok){if(!x.re)lx.ok++}else if(lx.xs.length<16)lx.xs.push(Object.assign({},x,{re:1}))}
 function lesson(){
-  const L=LESSONS[lx.i],el=$("#v-lesson"),n=LESSONS.length,
-    head='<div class="bar"><button class="chip" data-a="go" data-v="home">← Le cours</button><span class="small muted">Leçon '+(lx.i+1)+" sur "+n+"</span></div>";
+  const L=curL(),el=$("#v-lesson"),A=lx.b?BASES:LESSONS,n=A.length,
+    head='<div class="bar"><button class="chip" data-a="go" data-v="home">← Accueil</button><span class="small muted">'+(lx.b?"Bases, étape ":"Leçon ")+(lx.i+1)+" sur "+n+"</span></div>";
   if(lx.mode==="read"){el.innerHTML=head+"<h2>"+L.t+'</h2><p class="muted">'+L.g+"</p>"+L.b.map(blk).join("")+
-    '<button class="btn pri" data-a="l-ex">J\'ai compris, je pratique</button>';return}
-  if(lx.mode==="done"){el.innerHTML=head+"<h2>Leçon terminée</h2><p class=\"muted\">"+L.t+" : c'est acquis. Les phrases de cette leçon reviendront dans les cartes et dans la soirée.</p>"+
-    '<div class="row">'+(lx.i+1<n?'<button class="btn pri" data-a="lesson" data-v="'+(lx.i+1)+'">Leçon suivante : '+LESSONS[lx.i+1].t+"</button>":"")+'<button class="btn" data-a="start" data-v="all">Réviser des cartes</button></div>';return}
-  const x=L.x[lx.q[lx.qi]],top=head+'<div class="bar"><p class="label">Pratique '+(lx.qi+1)+" sur "+lx.q.length+'</p><button class="chip" data-a="l-read">Relire la leçon</button></div>';
+    '<button class="btn pri" data-a="l-ex">'+(lx.b?"Je m'entraîne (10 exercices)":"J'ai compris, je pratique")+"</button>";return}
+  if(lx.mode==="done"){
+    const nxt=lx.i+1<n?'<button class="btn pri" data-a="'+(lx.b?"base":"lesson")+'" data-v="'+(lx.i+1)+'">Suite : '+A[lx.i+1].t+"</button>":lx.b?'<button class="btn pri" data-a="lesson" data-v="0">Passer au cours</button>':"";
+    el.innerHTML=head+"<h2>"+lx.ok+" sur "+lx.n+' du premier coup</h2><p class="muted">'+(lx.b?(lx.ok>=lx.n-1?"C'est en train de devenir automatique. Tu peux passer à la suite, et revenir demain pour une série de contrôle.":"Refais une série : les phrases changent à chaque fois. Vise 9 sur 10 avant de passer à la suite."):L.t+" : c'est vu. Ces tournures reviendront dans les cartes et dans la soirée.")+"</p>"+
+    '<div class="row">'+(lx.b?'<button class="btn'+(lx.ok>=lx.n-1?"":" pri")+'" data-a="l-ex">Nouvelle série</button>':"")+nxt+(lx.b?"":'<button class="btn" data-a="start" data-v="all">Réviser des cartes</button>')+"</div>";return}
+  const x=lx.xs[lx.qi],top=head+'<div class="bar"><p class="label">Exercice '+(lx.qi+1)+" sur "+lx.xs.length+'</p><button class="chip" data-a="l-read">Relire la leçon</button></div>';
   if(x.w){
-    const ans=x.w.split("|")[0],ok=lx.chk&&x.w.toLowerCase().split("|").includes(lx.built.map(i=>lx.bank[i]).join(" "));
-    el.innerHTML=top+'<p class="muted">Construis la phrase en tagalog</p><h2>'+esc(x.f)+"</h2>"+
-    '<div class="tiles slot">'+lx.built.map((b,p)=>'<button class="tile" data-a="lb-rm" data-v="'+p+'"'+(lx.chk?" disabled":"")+">"+esc(lx.bank[b])+"</button>").join("")+"</div>"+
-    '<div class="tiles">'+lx.bank.map((w,i)=>'<button class="tile" data-a="lb-add" data-v="'+i+'"'+(lx.chk||lx.built.includes(i)?" disabled":"")+">"+esc(w)+"</button>").join("")+"</div>"+
-    (lx.chk?'<div class="entry"><div><p class="note '+(ok?"ok":"ko")+'">'+(ok?"Tama! ":"Presque. La bonne phrase : ")+"<b>"+esc(ans)+"</b></p></div>"+spk(ans)+'</div><button class="btn pri" data-a="l-next">Continuer</button>'
-      :'<button class="btn pri" data-a="l-chk"'+(lx.built.length?"":" disabled")+">Vérifier</button>");return}
+    const ans=x.w.split("|")[0],ok=lx.chk&&okAns(x,lx.val);
+    el.innerHTML=top+'<p class="muted">'+(x.ty?"Écris-le en tagalog, sans aide":"Construis la phrase en tagalog")+"</p><h2>"+esc(x.f)+"</h2>"+
+    (x.ty?'<input type="text" id="ans" aria-label="Ta réponse en tagalog" placeholder="Ta réponse" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="'+esc(lx.val)+'"'+(lx.chk?" disabled":"")+">"
+      :'<div class="tiles slot">'+lx.built.map((b,p)=>'<button class="tile" data-a="lb-rm" data-v="'+p+'"'+(lx.chk?" disabled":"")+">"+esc(lx.bank[b])+"</button>").join("")+"</div>"+
+       '<div class="tiles">'+lx.bank.map((w,i)=>'<button class="tile" data-a="lb-add" data-v="'+i+'"'+(lx.chk||lx.built.includes(i)?" disabled":"")+">"+esc(w)+"</button>").join("")+"</div>")+
+    (lx.chk?'<div class="entry"><div><p class="note '+(ok?"ok":"ko")+'">'+(ok?"Tama! ":"Presque. La bonne réponse : ")+"<b>"+esc(ans)+"</b></p></div>"+spk(ans)+'</div><button class="btn pri" data-a="l-next">Continuer</button>'
+      :'<button class="btn pri" data-a="l-chk"'+(x.ty||lx.built.length?"":" disabled")+">Vérifier</button>");return}
   const a=lx.pick!==null;
   el.innerHTML=top+"<h2>"+esc(x.q)+'</h2><div class="opts">'+lx.ord.map((o,i)=>'<button class="opt'+(a?(o===0?" ok":i===lx.pick?" ko":""):"")+'" data-a="la" data-v="'+i+'"'+(a?" disabled":"")+">"+esc(x.o[o])+"</button>").join("")+"</div>"+
   (a?(x.e?'<p class="note">'+esc(x.e)+"</p>":"")+'<button class="btn pri" data-a="l-next">Continuer</button>':"");
@@ -707,14 +871,14 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,v=t.dataset.v;
   if(a==="say")return say(v);
   if(a==="go")return go(v);
-  if(a==="lesson"){lx={i:+v,mode:"read"};return go("lesson")}
-  if(a==="l-ex"){lx.mode="ex";lx.q=LESSONS[lx.i].x.map((x,i)=>i);lx.qi=0;setX();lesson();return window.scrollTo(0,0)}
+  if(a==="lesson"||a==="base"){lx={i:+v,b:a==="base",mode:"read"};return go("lesson")}
+  if(a==="l-ex"){startX();lesson();return window.scrollTo(0,0)}
   if(a==="l-read"){lx.mode="read";lesson();return window.scrollTo(0,0)}
-  if(a==="la"){lx.pick=+v;if(lx.ord[lx.pick]!==0&&lx.q.length<12)lx.q.push(lx.q[lx.qi]);return lesson()}
+  if(a==="la"){lx.pick=+v;judge(lx.ord[lx.pick]===0);return lesson()}
   if(a==="lb-add"){lx.built.push(+v);return lesson()}
   if(a==="lb-rm"){lx.built.splice(+v,1);return lesson()}
-  if(a==="l-chk"){const x=LESSONS[lx.i].x[lx.q[lx.qi]];lx.chk=true;if(!x.w.toLowerCase().split("|").includes(lx.built.map(i=>lx.bank[i]).join(" "))&&lx.q.length<12)lx.q.push(lx.q[lx.qi]);lesson();return say(x.w.split("|")[0])}
-  if(a==="l-next"){lx.qi++;if(lx.qi>=lx.q.length){lx.mode="done";S.l[lx.i]=1;touch()}else setX();return lesson()}
+  if(a==="l-chk"){const x=lx.xs[lx.qi];lx.val=x.ty?$("#ans").value:lx.built.map(i=>lx.bank[i]).join(" ");if(!lx.val.trim())return;lx.chk=true;judge(okAns(x,lx.val));lesson();return say(x.w.split("|")[0])}
+  if(a==="l-next"){lx.qi++;if(lx.qi>=lx.xs.length){lx.mode="done";if(lx.b)S.b[lx.i]=(S.b[lx.i]||0)+1;else S.l[lx.i]=1;touch()}else setX();lesson();return window.scrollTo(0,0)}
   if(a==="start"){deckSel=v;qz=null;buildQ(true);return go("cards")}
   if(a==="dir"){dir=1-dir;rev=false;return cards()}
   if(a==="flip"){if(!rev){rev=true;cards();if(cq[ci])say(cq[ci].tl)}return}
@@ -727,10 +891,11 @@ document.addEventListener("click",e=>{
   if(a==="sa"){const it=st.items[st.i];st.pick=+v;if(st.opts[st.pick]===it)st.score++;return situ()}
   if(a==="s-next"){st.i++;nextS();return situ()}
   if(a==="situ-new"){newSitu();return situ()}
-  if(a==="reset"){if(t.dataset.sure){S={c:{},days:[],l:{}};save();cq=[];qz=null;delete t.dataset.sure;t.textContent="Remettre ma progression à zéro";return go("home")}
+  if(a==="reset"){if(t.dataset.sure){S={c:{},days:[],l:{},b:{}};save();cq=[];qz=null;delete t.dataset.sure;t.textContent="Remettre ma progression à zéro";return go("home")}
     t.dataset.sure=1;t.textContent="Sûr ? Touche encore pour tout effacer";return}
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".sign[data-a]")){e.preventDefault();e.target.click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ans"){const b=$("[data-a=l-chk]");if(b)b.click()}});
 document.addEventListener("change",e=>{if(e.target.id==="deck-sel"){deckSel=e.target.value;if(view==="cards"){buildQ(true);cards()}else{newQuiz();quiz()}}});
 $("#q").addEventListener("input",list);
 go("home");
