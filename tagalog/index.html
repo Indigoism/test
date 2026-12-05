@@ -89,6 +89,9 @@ td{padding:9px 0;color:var(--muted)}
 .tw th b{color:var(--link)}
 .vt th small{display:block;font-weight:400;color:var(--muted);white-space:normal;min-width:76px}
 input:disabled{opacity:.6}
+.pr{display:block;font-size:.82rem;font-weight:400;font-style:normal;color:var(--muted);letter-spacing:0;text-transform:none}
+.sign .pr{color:var(--on-sign);opacity:.85;font-size:.95rem}
+.note .pr{color:inherit}
 .gl{display:block;font-size:.82rem;color:var(--link);font-style:italic}
 .lesson p{max-width:60ch}
 .tiles{display:flex;flex-wrap:wrap;gap:8px}
@@ -122,6 +125,7 @@ nav button[aria-current=true]{color:var(--ink);border-top-color:var(--sun)}
         <li><b>ng</b> = le son de « parki<b>ng</b> », même en début de mot (<i>ngayon</i>).</li>
         <li>Le petit mot <b>ng</b> se lit « nang ». <b>mga</b> (pluriel) se lit « manga ».</li>
         <li>Chaque voyelle se prononce : <i>ba-it</i>, <i>ka-in</i>, <i>tu-big</i>.</li>
+        <li>La ligne entre crochets sous chaque mot est la prononciation écrite à la française. Une consonne doublée en fin de mot se prononce (<i>salamatt</i>, <i>kaninn</i> sans son nasal), un tiret sépare deux voyelles (<i>ka-inn</i>), « ao » et « aï » se disent d'un trait.</li>
         <li><b>po</b> et <b>opo</b> : à coller partout dès que tu parles à plus âgé que toi. Dans le doute, mets-en.</li>
       </ul>
     </details>
@@ -659,6 +663,7 @@ const pe=p=>["ex",p.n==="ka"?"ikaw / ka":p.n,p.lb,""];
 const BASES=[
 {t:"Je, tu, il, nous…",g:"Sept mots à connaître par cœur avant tout le reste.",gen:gen1,b:[
 ["p","En tagalog le verbe ne change <b>jamais</b> selon la personne. Tout repose donc sur ces sept petits mots. Écoute-les, répète-les à voix haute."]].concat(P.map(pe),[
+["tip","Sous chaque mot, entre crochets : la prononciation écrite à la française. Une consonne doublée en fin de mot se prononce (salamatt), « ng » se dit comme dans parking, le r est roulé."],
 ["tip","<b>ikaw</b> s'emploie seul ou en début de phrase (« Ikaw? » = et toi ?). Après un autre mot, il devient <b>ka</b>."],
 ["tip","Deux « nous » : <b>tayo</b> inclut la personne à qui tu parles, <b>kami</b> l'exclut. « Kain tayo » = mangeons ensemble. « Kain kami » = nous, on mange (pas toi)."],
 ["p","Le pronom se place <b>après</b> ce qu'on dit :"],
@@ -768,12 +773,23 @@ function home(){
     return '<button class="deck" data-a="start" data-v="'+d.id+'"><b>'+esc(d.name)+'</b><span class="n">'+n+"/"+d.items.length+'</span><span class="small muted">'+esc(d.sub)+'</span><span class="meter"><i style="width:'+(100*n/d.items.length)+'%"></i></span></button>'}).join("")+"</div></div>";
 }
 
+/* Prononciation à la française, calculée à partir de l'orthographe */
+const PX={okay:"okay",ok:"oké",joke:"djok",sorry:"sori",miss:"miss",beer:"bir",busy:"bizi",cute:"kyout",wait:"wéït",mall:"mol",traffic:"trafik",france:"france",shopping:"shopping",drive:"draïv",late:"léït",send:"sénd",grocery:"grosseri",so:"so",soon:"soun",ng:"nang",mga:"ma-nga"};
+function pw(w){
+  w=w.toLowerCase();if(PX[w])return PX[w];
+  return w.replace(/ng/g,"ŋ").replace(/([aeiou])(?=[aeiou])/g,"$1-").replace(/([aou])y(?![aeiou])/g,"$1ï").replace(/aw(?![aeiou])/g,"ao")
+    .replace(/e/g,"é").replace(/u/g,"ou").replace(/([aeiouéï])s(?=[aeioué])/g,"$1ss").replace(/s$/,"ss").replace(/g(?=[éi])/g,"gu")
+    .replace(/ch/g,"tch").replace(/j/g,"dj").replace(/([nm])(?=[^aeiouéywnmï-]|$)/g,"$1$1").replace(/([tdp])$/,"$1$1").replace(/ŋ/g,"ng");
+}
+const pr=t=>t.replace(/<[^>]+>/g,"").replace(/'ng\b/g,"ng").replace(/[a-zñ]+/gi,pw);
+const prH=t=>'<small class="pr">[ '+esc(pr(t))+" ]</small>";
+const PRL=[3,5,7,8,10];
 function blk(b){
   if(b[0]==="p")return "<p>"+b[1]+"</p>";
   if(b[0]==="tip")return '<p class="note">'+b[1]+"</p>";
-  if(b[0]==="tb")return '<div class="tw"><table>'+b[1].map(r=>"<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>").join("")+"</table></div>";
-  if(b[0]==="vt")return '<div class="tw"><table class="vt"><tr><th>Racine</th><th>'+(b[1]==="u"?"Fini, infinitif":"Fini")+'</th><th>En cours</th><th>À venir</th></tr>'+V.filter(v=>v[8]===b[1]).map(v=>"<tr><th>"+v[0]+"<small>"+v[1]+(b[1]==="u"?"":"<br>inf. "+v[4])+"</small></th><td>"+v[5]+"</td><td>"+v[6]+"</td><td>"+v[7]+"</td></tr>").join("")+"</table></div>";
-  return '<div class="entry"><div><b>'+esc(b[1])+'</b><span class="muted">'+esc(b[2])+"</span>"+(b[3]?'<small class="gl">'+esc(b[3])+"</small>":"")+"</div>"+spk(b[1])+"</div>";
+  if(b[0]==="tb")return '<div class="tw"><table>'+b[1].map(r=>"<tr><th>"+r[0]+(lx&&(lx.b||PRL.includes(lx.i))?prH(r[0]):"")+"</th><td>"+r[1]+"</td></tr>").join("")+"</table></div>";
+  if(b[0]==="vt")return '<div class="tw"><table class="vt"><tr><th>Racine</th><th>'+(b[1]==="u"?"Fini, infinitif":"Fini")+'</th><th>En cours</th><th>À venir</th></tr>'+V.filter(v=>v[8]===b[1]).map(v=>"<tr><th>"+v[0]+"<small>"+v[1]+(b[1]==="u"?"":"<br>inf. "+v[4])+"</small></th><td>"+v[5]+prH(v[5])+"</td><td>"+v[6]+prH(v[6])+"</td><td>"+v[7]+prH(v[7])+"</td></tr>").join("")+"</table></div>";
+  return '<div class="entry"><div><b>'+esc(b[1])+"</b>"+prH(b[1])+'<span class="muted">'+esc(b[2])+"</span>"+(b[3]?'<small class="gl">'+esc(b[3])+"</small>":"")+"</div>"+spk(b[1])+"</div>";
 }
 const norm=s=>s.toLowerCase().replace(/[?.!,'’\-]/g,"").replace(/\s+/g," ").trim();
 const okAns=(x,v)=>x.w.split("|").map(norm).includes(norm(v));
@@ -802,7 +818,7 @@ function lesson(){
     (x.ty?'<input type="text" id="ans" aria-label="Ta réponse en tagalog" placeholder="Ta réponse" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="'+esc(lx.val)+'"'+(lx.chk?" disabled":"")+">"
       :'<div class="tiles slot">'+lx.built.map((b,p)=>'<button class="tile" data-a="lb-rm" data-v="'+p+'"'+(lx.chk?" disabled":"")+">"+esc(lx.bank[b])+"</button>").join("")+"</div>"+
        '<div class="tiles">'+lx.bank.map((w,i)=>'<button class="tile" data-a="lb-add" data-v="'+i+'"'+(lx.chk||lx.built.includes(i)?" disabled":"")+">"+esc(w)+"</button>").join("")+"</div>")+
-    (lx.chk?'<div class="entry"><div><p class="note '+(ok?"ok":"ko")+'">'+(ok?"Tama! ":"Presque. La bonne réponse : ")+"<b>"+esc(ans)+"</b></p></div>"+spk(ans)+'</div><button class="btn pri" data-a="l-next">Continuer</button>'
+    (lx.chk?'<div class="entry"><div><p class="note '+(ok?"ok":"ko")+'">'+(ok?"Tama! ":"Presque. La bonne réponse : ")+"<b>"+esc(ans)+"</b>"+prH(ans)+"</p></div>"+spk(ans)+'</div><button class="btn pri" data-a="l-next">Continuer</button>'
       :'<button class="btn pri" data-a="l-chk"'+(x.ty||lx.built.length?"":" disabled")+">Vérifier</button>");return}
   const a=lx.pick!==null;
   el.innerHTML=top+"<h2>"+esc(x.q)+'</h2><div class="opts">'+lx.ord.map((o,i)=>'<button class="opt'+(a?(o===0?" ok":i===lx.pick?" ko":""):"")+'" data-a="la" data-v="'+i+'"'+(a?" disabled":"")+">"+esc(x.o[o])+"</button>").join("")+"</div>"+
@@ -817,7 +833,7 @@ function cards(){
   const c=cq[ci],q=dir?c.fr:c.tl,isNew=!S.c[c.k],rv=rev||isNew;
   el.innerHTML=top+'<p class="label">Carte '+(ci+1)+" sur "+cq.length+(isNew?" · nouvelle phrase : lis, écoute, répète à voix haute":"")+"</p>"+
   '<div class="sign" data-a="flip" role="button" tabindex="0">'+((!dir||rv)?spk(c.tl):"")+
-    (rv?'<span class="d">'+esc(c.tl)+'</span><span class="fr">'+esc(c.fr)+"</span>":'<span class="d">'+esc(q)+'</span><span class="hint">Touche pour voir la réponse</span>')+"</div>"+
+    (rv?'<span class="d">'+esc(c.tl)+"</span>"+prH(c.tl)+'<span class="fr">'+esc(c.fr)+"</span>":'<span class="d">'+esc(q)+"</span>"+(dir?"":prH(c.tl))+'<span class="hint">Touche pour voir la réponse</span>')+"</div>"+
   (rv?(c.n?'<p class="note">'+esc(c.n)+"</p>":"")+(isNew?'<button class="btn pri" data-a="g0">C\'est noté, je la reverrai tout à l\'heure</button>':'<div class="row"><button class="btn no" data-a="g0">À revoir</button><button class="btn yes" data-a="g1">Je savais</button></div>')
       :'<button class="btn pri" data-a="flip">Voir la réponse</button>');
 }
@@ -834,8 +850,8 @@ function quiz(){
     '</p><div class="row"><button class="btn pri" data-a="quiz-new">Rejouer</button><button class="btn" data-a="go" data-v="cards">Réviser les cartes</button></div>';return}
   const it=qz.items[qz.i],ans=qz.pick!==null;
   el.innerHTML=top+'<p class="label">Question '+(qz.i+1)+" sur "+qz.items.length+"</p>"+
-  '<div class="sign">'+(qz.dir?"":spk(it.tl))+'<span class="label">'+(qz.dir?"Comment tu dis":"Ça veut dire quoi")+'</span><span class="d">'+esc(qz.dir?it.fr:it.tl)+"</span></div>"+
-  '<div class="opts">'+qz.opts.map((o,i)=>'<button class="opt'+(ans?(o===it?" ok":i===qz.pick?" ko":""):"")+'" data-a="qa" data-v="'+i+'"'+(ans?" disabled":"")+">"+esc(qz.dir?o.tl:o.fr)+(ans?"<small>"+esc(qz.dir?o.fr:o.tl)+"</small>":"")+"</button>").join("")+"</div>"+
+  '<div class="sign">'+(qz.dir?"":spk(it.tl))+'<span class="label">'+(qz.dir?"Comment tu dis":"Ça veut dire quoi")+'</span><span class="d">'+esc(qz.dir?it.fr:it.tl)+"</span>"+(qz.dir?"":prH(it.tl))+"</div>"+
+  '<div class="opts">'+qz.opts.map((o,i)=>'<button class="opt'+(ans?(o===it?" ok":i===qz.pick?" ko":""):"")+'" data-a="qa" data-v="'+i+'"'+(ans?" disabled":"")+">"+esc(qz.dir?o.tl:o.fr)+(ans?"<small>"+esc(qz.dir?o.fr:o.tl)+"</small>"+prH(o.tl):"")+"</button>").join("")+"</div>"+
   (ans?(it.n?'<p class="note">'+esc(it.n)+"</p>":"")+'<button class="btn pri" data-a="q-next">'+(qz.i+1<qz.items.length?"Suivant":"Voir le score")+"</button>":"");
 }
 
@@ -849,16 +865,16 @@ function situ(){
   const it=st.items[st.i],ans=st.pick!==null;
   el.innerHTML='<div class="bar"><h2>La soirée</h2><span class="small muted">Scène '+(st.i+1)+" sur "+st.items.length+"</span></div>"+
   '<p class="ctx">'+esc(it.c)+"</p>"+
-  (it.tl?'<div class="sign">'+spk(it.tl)+'<span class="d">'+esc(it.tl)+"</span>"+((ans||st.tr)?'<span class="fr">'+esc(it.fr)+"</span>":'<span class="hint">Essaie de comprendre avant de répondre</span>')+"</div>"+
+  (it.tl?'<div class="sign">'+spk(it.tl)+'<span class="d">'+esc(it.tl)+"</span>"+prH(it.tl)+((ans||st.tr)?'<span class="fr">'+esc(it.fr)+"</span>":'<span class="hint">Essaie de comprendre avant de répondre</span>')+"</div>"+
     (ans||st.tr?"":'<button class="chip" data-a="tr">Je sèche, traduis</button>'):"")+
-  '<p class="label">Tu réponds</p><div class="opts">'+st.opts.map((o,i)=>'<button class="opt'+(ans?(o===it?" ok":i===st.pick?" ko":""):"")+'" data-a="sa" data-v="'+i+'"'+(ans?" disabled":"")+">"+esc(o.a)+(ans?"<small>"+esc(o.af)+"</small>":"")+"</button>").join("")+"</div>"+
+  '<p class="label">Tu réponds</p><div class="opts">'+st.opts.map((o,i)=>'<button class="opt'+(ans?(o===it?" ok":i===st.pick?" ko":""):"")+'" data-a="sa" data-v="'+i+'"'+(ans?" disabled":"")+">"+esc(o.a)+prH(o.a)+(ans?"<small>"+esc(o.af)+"</small>":"")+"</button>").join("")+"</div>"+
   (ans?(it.tip?'<p class="note">'+esc(it.tip)+"</p>":"")+'<div class="row">'+(canSpeak?'<button class="btn" data-a="say" data-v="'+esc(it.a)+'">Écouter la réponse</button>':"")+'<button class="btn pri" data-a="s-next">Scène suivante</button></div>':"");
 }
 
 function list(){
   const q=$("#q").value.trim().toLowerCase();
   const h=DECKS.map(d=>{const r=d.items.filter(i=>!q||(i[0]+" "+i[1]).toLowerCase().includes(q));
-    return r.length?'<p class="label" style="margin-top:18px">'+esc(d.name)+"</p>"+r.map(i=>'<div class="entry"><div><b>'+esc(i[0])+'</b><span class="muted">'+esc(i[1])+"</span></div>"+spk(i[0])+"</div>").join(""):""}).join("");
+    return r.length?'<p class="label" style="margin-top:18px">'+esc(d.name)+"</p>"+r.map(i=>'<div class="entry"><div><b>'+esc(i[0])+"</b>"+prH(i[0])+'<span class="muted">'+esc(i[1])+"</span></div>"+spk(i[0])+"</div>").join(""):""}).join("");
   $("#list-body").innerHTML=h||'<p class="muted">Rien trouvé. Demande-lui : « Ano sa Tagalog ang… ? »</p>';
 }
 
