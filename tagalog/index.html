@@ -92,6 +92,10 @@ input:disabled{opacity:.6}
 .pr{display:block;font-size:.82rem;font-weight:400;font-style:normal;color:var(--muted);letter-spacing:0;text-transform:none}
 .sign .pr{color:var(--on-sign);opacity:.85;font-size:.95rem}
 .note .pr{color:inherit}
+.rdbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:8px}
+.rdbar .btn{width:100%}
+.blkw{border-radius:10px;scroll-margin-top:90px}
+.blkw.reading{outline:2px solid var(--sun);outline-offset:6px;background:var(--surface)}
 .gl{display:block;font-size:.82rem;color:var(--link);font-style:italic}
 .lesson p{max-width:60ch}
 .tiles{display:flex;flex-wrap:wrap;gap:8px}
@@ -739,11 +743,11 @@ function touch(){const t=day(Date.now());if(!S.days.includes(t))S.days.push(t);s
 function streak(){let n=0,t=Date.now();if(!S.days.includes(day(t)))t-=864e5;while(S.days.includes(day(t))){n++;t-=864e5}return n}
 
 /* Voix */
-let voice=null;const canSpeak="speechSynthesis" in window;
-function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^(fil|tl)/i.test(x.lang))||v.find(x=>/^(id|ms)/i.test(x.lang))||null;
+let voice=null,frv=null;const canSpeak="speechSynthesis" in window;
+function pickVoice(){try{const v=speechSynthesis.getVoices();frv=v.find(x=>/^fr[-_]FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null;voice=v.find(x=>/^(fil|tl)/i.test(x.lang))||v.find(x=>/^(id|ms)/i.test(x.lang))||null;
   $("#voice-note").textContent=!v.length?"":voice&&/^(fil|tl)/i.test(voice.lang)?"Audio : voix filipino de ton appareil.":"Audio : pas de voix filipino sur cet appareil, la prononciation est approximative. Fais valider par ta copine."}catch(e){}}
 if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function say(t){if(!canSpeak||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)|…/g,"").replace(/\//g,","));
+function say(t){if(!canSpeak||!t)return;try{if(typeof rdPause==="function")rdPause();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)|…/g,"").replace(/\//g,","));
   u.lang=voice?voice.lang:"fil-PH";if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 const spk=t=>canSpeak?'<button class="spk" data-a="say" data-v="'+esc(t)+'" aria-label="Écouter">'+SPK+"</button>":"";
 
@@ -796,6 +800,35 @@ function blk(b){
 const norm=s=>s.toLowerCase().replace(/[?.!,'’\-]/g,"").replace(/\s+/g," ").trim();
 const okAns=(x,v)=>x.w.split("|").map(norm).includes(norm(v));
 const curL=()=>(lx.b?BASES:LESSONS)[lx.i];
+/* Lecture à voix haute d'une leçon : français avec la voix française, tagalog avec la voix filipino */
+let TLSET=null,rd={q:[],i:0,on:false,id:0};
+const tks=t=>t.toLowerCase().replace(/<[^>]+>/g,"").match(/[a-zñéèêàâîôûç]+(?:-[a-zñ]+)*/g)||[];
+function tlset(){if(TLSET)return TLSET;TLSET=new Set();const add=t=>tks(t).forEach(w=>TLSET.add(w));
+  ALL.forEach(x=>add(x.tl));BASES.concat(LESSONS).forEach(L=>L.b.forEach(b=>{if(b[0]==="ex")add(b[1])}));
+  V.forEach(v=>v.slice(4,8).concat(v[0]).forEach(add));P.forEach(p=>{add(p.n);add(p.g)});ADJ.concat(NOUN,WANT,HAVE).forEach(a=>add(a[0]));
+  "ikaw gusto ayaw kailangan pwede may wala na pa ba lang din rin daw raw muna naman nga po opo ano sino saan nasaan kailan bakit paano magkano ilan medyo sobrang mas".split(" ").forEach(add);return TLSET}
+const isTl=t=>{const w=tks(t);return w.length>0&&w.every(x=>tlset().has(x))};
+const frT=t=>t.replace(/<[^>]+>/g,"").replace(/→/g,", ").replace(/ = /g,", ça veut dire ").replace(/ \+ /g," plus ").replace(/[«»·]/g," ").replace(/\s+/g," ").trim();
+const tlT=t=>t.replace(/<[^>]+>/g,"").replace(/\(.*?\)|…/g,"").replace(/\//g,",").replace(/(^|\s)-|-(\s|$)/g," ").trim();
+function segs(L){const q=[],push=(t,l,b)=>{t=l==="tl"?tlT(t):frT(t);if(/[a-zà-ÿ]/i.test(t))q.push({t,l,b})},auto=(t,b)=>push(t,isTl(t)?"tl":"fr",b);
+  push(L.t+". "+L.g,"fr",-1);
+  L.b.forEach((b,i)=>{
+    if(b[0]==="p"||b[0]==="tip"){let buf="";b[1].split(/<b>(.*?)<\/b>/).forEach((part,k)=>{if(k%2&&isTl(part)){push(buf,"fr",i);buf="";push(part,"tl",i)}else buf+=part});
+      (buf.match(/[^.!?]+[.!?]*/g)||[]).forEach(s=>push(s,"fr",i))}
+    else if(b[0]==="ex"){push(b[1],"tl",i);push(b[2],"fr",i)}
+    else if(b[0]==="tb")b[1].forEach(r=>{auto(r[0],i);auto(r[1],i)});
+    else if(b[0]==="vt")V.filter(v=>v[8]===b[1]).forEach(v=>{push(v[1],"fr",i);push(v[5]+", "+v[6]+", "+v[7],"tl",i)})});
+  return q}
+function rdMark(i){document.querySelectorAll(".blkw.reading").forEach(e=>e.classList.remove("reading"));const e=$('.blkw[data-bi="'+i+'"]');if(e){e.classList.add("reading");try{e.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}}}
+function rdBtn(){const b=$("#rd");if(b)b.textContent=rd.on?"Pause":rd.i>0&&rd.q.length?"Reprendre la lecture":"Écouter la leçon"}
+function rdNext(){const s=rd.q[rd.i];if(!s)return rdStop();rdMark(s.b);
+  try{const u=new SpeechSynthesisUtterance(s.t),id=rd.id,nx=()=>{if(id===rd.id&&rd.on){rd.i++;rdNext()}};
+    if(s.l==="tl"){u.lang=voice?voice.lang:"fil-PH";if(voice)u.voice=voice;u.rate=.8}else{u.lang=frv?frv.lang:"fr-FR";if(frv)u.voice=frv}
+    u.onend=nx;u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")nx()};rd.u=u;speechSynthesis.speak(u)}catch(e){rdStop()}}
+function rdPause(){if(!rd.on)return;rd.on=false;rd.id++;try{speechSynthesis.cancel()}catch(e){}rdBtn()}
+function rdStop(){rd.on=false;rd.id++;rd.q=[];rd.i=0;try{speechSynthesis.cancel()}catch(e){}rdMark(-9);rdBtn()}
+function rdToggle(){if(rd.on)return rdPause();if(!rd.q.length)rd.q=segs(curL());rd.on=true;rd.id++;try{speechSynthesis.cancel()}catch(e){}rdBtn();rdNext()}
+
 function startX(){const L=curL();lx.mode="ex";lx.qi=0;lx.ok=0;
   if(L.gen){const seen={};lx.xs=[];for(let k=0;k<10;k++){let x,t=0;do{x=L.gen()}while(seen[x.f||x.q]&&++t<8);seen[x.f||x.q]=1;if(x.w&&k>5)x.ty=1;lx.xs.push(x)}}
   else lx.xs=L.x.slice();
@@ -807,7 +840,7 @@ function judge(ok){const x=lx.xs[lx.qi];if(ok){if(!x.re)lx.ok++}else if(lx.xs.le
 function lesson(){
   const L=curL(),el=$("#v-lesson"),A=lx.b?BASES:LESSONS,n=A.length,
     head='<div class="bar"><button class="chip" data-a="go" data-v="home">← Accueil</button><span class="small muted">'+(lx.b?"Bases, étape ":"Leçon ")+(lx.i+1)+" sur "+n+"</span></div>";
-  if(lx.mode==="read"){el.innerHTML=head+"<h2>"+L.t+'</h2><p class="muted">'+L.g+"</p>"+L.b.map(blk).join("")+
+  if(lx.mode==="read"){el.innerHTML=head+"<h2>"+L.t+'</h2><p class="muted">'+L.g+"</p>"+(canSpeak?'<div class="rdbar"><button class="btn sun" id="rd" data-a="rd">Écouter la leçon</button></div>':"")+L.b.map((b,i)=>'<div class="blkw" data-bi="'+i+'">'+blk(b)+"</div>").join("")+
     '<button class="btn pri" data-a="l-ex">'+(lx.b?"Je m'entraîne (10 exercices)":"J'ai compris, je pratique")+"</button>";return}
   if(lx.mode==="done"){
     const nxt=lx.i+1<n?'<button class="btn pri" data-a="'+(lx.b?"base":"lesson")+'" data-v="'+(lx.i+1)+'">Suite : '+A[lx.i+1].t+"</button>":lx.b?'<button class="btn pri" data-a="lesson" data-v="0">Passer au cours</button>':"";
@@ -882,7 +915,7 @@ function list(){
 }
 
 const R={home,lesson,cards,quiz,situ,list};
-function go(v){view=v;["home","lesson","cards","quiz","situ","list"].forEach(n=>$("#v-"+n).hidden=n!==v);
+function go(v){rdStop();view=v;["home","lesson","cards","quiz","situ","list"].forEach(n=>$("#v-"+n).hidden=n!==v);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===(v==="lesson"?"home":v)));
   if(v==="cards"&&!cq.length)buildQ();R[v]();window.scrollTo(0,0)}
 
@@ -891,7 +924,8 @@ document.addEventListener("click",e=>{
   if(a==="say")return say(v);
   if(a==="go")return go(v);
   if(a==="lesson"||a==="base"){lx={i:+v,b:a==="base",mode:"read"};return go("lesson")}
-  if(a==="l-ex"){startX();lesson();return window.scrollTo(0,0)}
+  if(a==="rd")return rdToggle();
+  if(a==="l-ex"){rdStop();startX();lesson();return window.scrollTo(0,0)}
   if(a==="l-hint"){lx.val=$("#ans").value;lx.hint=true;return lesson()}
   if(a==="l-read"){lx.mode="read";lesson();return window.scrollTo(0,0)}
   if(a==="la"){lx.pick=+v;judge(lx.ord[lx.pick]===0);return lesson()}
