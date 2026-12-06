@@ -821,10 +821,11 @@ function segs(L){const q=[],push=(t,l,b)=>{t=l==="tl"?tlT(t):frT(t);if(/[a-zà-�
   return q}
 function rdMark(i){document.querySelectorAll(".blkw.reading").forEach(e=>e.classList.remove("reading"));const e=$('.blkw[data-bi="'+i+'"]');if(e){e.classList.add("reading");try{e.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}}}
 function rdBtn(){const b=$("#rd");if(b)b.textContent=rd.on?"Pause":rd.i>0&&rd.q.length?"Reprendre la lecture":"Écouter la leçon"}
-function rdNext(){const s=rd.q[rd.i];if(!s)return rdStop();rdMark(s.b);
+function rdFail(){const b=$(".rdbar");if(b)b.innerHTML='<p class="note ko">La lecture audio ne fonctionne pas ici. Ouvre ce lien dans Safari ou Chrome plutôt que dans l\'appli, et vérifie que le son du téléphone n\'est pas coupé.</p>'}
+function rdNext(){const s=rd.q[rd.i];if(!s){const bad=!rd.ok;rdStop();if(bad)rdFail();return}rdMark(s.b);
   try{const u=new SpeechSynthesisUtterance(s.t),id=rd.id,nx=()=>{if(id===rd.id&&rd.on){rd.i++;rdNext()}};
     if(s.l==="tl"){u.lang=voice?voice.lang:"fil-PH";if(voice)u.voice=voice;u.rate=.8}else{u.lang=frv?frv.lang:"fr-FR";if(frv)u.voice=frv}
-    u.onend=nx;u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")nx()};rd.u=u;speechSynthesis.speak(u)}catch(e){rdStop()}}
+    u.onstart=()=>{rd.ok=true};u.onend=nx;u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")nx()};rd.u=u;speechSynthesis.speak(u)}catch(e){rdStop()}}
 function rdPause(){if(!rd.on)return;rd.on=false;rd.id++;try{speechSynthesis.cancel()}catch(e){}rdBtn()}
 function rdStop(){rd.on=false;rd.id++;rd.q=[];rd.i=0;try{speechSynthesis.cancel()}catch(e){}rdMark(-9);rdBtn()}
 function rdToggle(){if(rd.on)return rdPause();if(!rd.q.length)rd.q=segs(curL());rd.on=true;rd.id++;try{speechSynthesis.cancel()}catch(e){}rdBtn();rdNext()}
@@ -840,7 +841,7 @@ function judge(ok){const x=lx.xs[lx.qi];if(ok){if(!x.re)lx.ok++}else if(lx.xs.le
 function lesson(){
   const L=curL(),el=$("#v-lesson"),A=lx.b?BASES:LESSONS,n=A.length,
     head='<div class="bar"><button class="chip" data-a="go" data-v="home">← Accueil</button><span class="small muted">'+(lx.b?"Bases, étape ":"Leçon ")+(lx.i+1)+" sur "+n+"</span></div>";
-  if(lx.mode==="read"){el.innerHTML=head+"<h2>"+L.t+'</h2><p class="muted">'+L.g+"</p>"+(canSpeak?'<div class="rdbar"><button class="btn sun" id="rd" data-a="rd">Écouter la leçon</button></div>':"")+L.b.map((b,i)=>'<div class="blkw" data-bi="'+i+'">'+blk(b)+"</div>").join("")+
+  if(lx.mode==="read"){el.innerHTML=head+"<h2>"+L.t+'</h2><p class="muted">'+L.g+"</p>"+'<div class="rdbar"><button class="btn sun" id="rd" data-a="rd">Écouter la leçon</button></div>'+L.b.map((b,i)=>'<div class="blkw" data-bi="'+i+'">'+blk(b)+"</div>").join("")+
     '<button class="btn pri" data-a="l-ex">'+(lx.b?"Je m'entraîne (10 exercices)":"J'ai compris, je pratique")+"</button>";return}
   if(lx.mode==="done"){
     const nxt=lx.i+1<n?'<button class="btn pri" data-a="'+(lx.b?"base":"lesson")+'" data-v="'+(lx.i+1)+'">Suite : '+A[lx.i+1].t+"</button>":lx.b?'<button class="btn pri" data-a="lesson" data-v="0">Passer au cours</button>':"";
@@ -924,7 +925,7 @@ document.addEventListener("click",e=>{
   if(a==="say")return say(v);
   if(a==="go")return go(v);
   if(a==="lesson"||a==="base"){lx={i:+v,b:a==="base",mode:"read"};return go("lesson")}
-  if(a==="rd")return rdToggle();
+  if(a==="rd")return canSpeak?rdToggle():rdFail();
   if(a==="l-ex"){rdStop();startX();lesson();return window.scrollTo(0,0)}
   if(a==="l-hint"){lx.val=$("#ans").value;lx.hint=true;return lesson()}
   if(a==="l-read"){lx.mode="read";lesson();return window.scrollTo(0,0)}
