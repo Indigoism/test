@@ -8,6 +8,8 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -17,6 +19,7 @@ public class MainActivity extends Activity {
   WebView web;
   TextToSpeech tts;
   boolean ready = false;
+  static final String HOST = "appassets.androidplatform.net";
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -25,10 +28,17 @@ public class MainActivity extends Activity {
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
-    s.setAllowFileAccess(true);
     web.setWebViewClient(new WebViewClient() {
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+        Uri u = r.getUrl();
+        if (!HOST.equals(u.getHost())) return null;
+        String path = u.getPath() == null || u.getPath().equals("/") ? "index.html" : u.getPath().substring(1);
+        String mime = path.endsWith(".html") ? "text/html" : path.endsWith(".json") ? "application/json" : path.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream";
+        try { return new WebResourceResponse(mime, "utf-8", getAssets().open(path)); }
+        catch (Exception e) { WebResourceResponse nf = new WebResourceResponse("text/plain", "utf-8", null); nf.setStatusCodeAndReasonPhrase(404, "Not Found"); return nf; }
+      }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {
-        if (u.startsWith("file:")) return false;
+        if (u.startsWith("https://" + HOST)) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) {}
         return true;
       }
@@ -45,7 +55,7 @@ public class MainActivity extends Activity {
       }
     });
     web.addJavascriptInterface(new Bridge(), "AndroidTTS");
-    web.loadUrl("file:///android_asset/index.html");
+    web.loadUrl("https://" + HOST + "/index.html");
     setContentView(web);
   }
 

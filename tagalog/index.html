@@ -842,7 +842,7 @@ const tlT=t=>t.replace(/<[^>]+>/g,"").replace(/\(.*?\)|…/g,"").replace(/\//g,"
 function segs(L){const q=[],push=(t,l,b)=>{t=l==="tl"?tlT(t):frT(t);if(/[a-zà-ÿ]/i.test(t))q.push({t,l,b})},auto=(t,b)=>push(t,isTl(t)?"tl":"fr",b);
   push(L.t+". "+L.g,"fr",-1);
   L.b.forEach((b,i)=>{
-    if(b[0]==="p"||b[0]==="tip"){let buf="";b[1].split(/<b>(.*?)<\/b>/).forEach((part,k)=>{if(k%2&&isTl(part)){push(buf,"fr",i);buf="";push(part,"tl",i)}else buf+=part});
+    if(b[0]==="p"||b[0]==="tip"){let buf="";b[1].split(/<b>(.*?)<\/b>|«\s*(.*?)\s*»/).forEach((part,k)=>{if(part===undefined)return;if(k%3&&isTl(part)){push(buf,"fr",i);buf="";push(part,"tl",i)}else buf+=(k%3===2?"« "+part+" »":part)});
       (buf.match(/[^.!?]+[.!?]*/g)||[]).forEach(s=>push(s,"fr",i))}
     else if(b[0]==="ex"){push(b[1],"tl",i);push(b[2],"fr",i)}
     else if(b[0]==="tb")b[1].forEach(r=>{auto(r[0],i);auto(r[1],i)});
