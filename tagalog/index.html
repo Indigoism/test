@@ -745,8 +745,9 @@ function streak(){let n=0,t=Date.now();if(!S.days.includes(day(t)))t-=864e5;whil
 /* Voix */
 let voice=null,frv=null;const canSpeak="speechSynthesis" in window;
 function pickVoice(){try{const v=speechSynthesis.getVoices();frv=v.find(x=>/^fr[-_]FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null;voice=v.find(x=>/^(fil|tl)/i.test(x.lang))||v.find(x=>/^(id|ms)/i.test(x.lang))||null;
-  if(!AIDX)$("#voice-note").textContent=!v.length?"":voice&&/^(fil|tl)/i.test(voice.lang)?"Audio : voix filipino de ton appareil.":"Audio : pas de voix filipino sur cet appareil, la prononciation est approximative. Fais valider par ta copine."}catch(e){}}
-if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+  if(!AIDX&&!window.AndroidTTS)$("#voice-note").textContent=!v.length?"":voice&&/^(fil|tl)/i.test(voice.lang)?"Audio : voix filipino de ton appareil.":"Audio : pas de voix filipino sur cet appareil, la prononciation est approximative. Fais valider par ta copine."}catch(e){}}
+if(window.AndroidTTS)$("#voice-note").textContent="Audio : voix de ton téléphone. Si le tagalog sonne faux, installe la voix « Filipino » dans Réglages > Synthèse vocale.";
+else if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
 /* Audio : MP3 pré-enregistrés (packs dans audio/), repli sur la synthèse vocale de l'appareil */
 const SIL="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==";
 const AK=(l,t)=>l+"|"+t.toLowerCase().replace(/\s+/g," ").trim();
@@ -757,8 +758,10 @@ function aprefetch(n){if(AIDX&&AIDX.p.includes(n))apack(n).catch(()=>{})}
 function aunlock(){if(!AEL){try{AEL=new Audio(SIL);const p=AEL.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){ACTX=ACTX||new C();if(ACTX.state==="suspended")ACTX.resume()}}catch(e){}}
 document.addEventListener("click",aunlock,true);
-function astop(){ACUR++;try{if(AEL)AEL.pause()}catch(e){}try{if(ASRC)ASRC.stop()}catch(e){}ASRC=null;try{if(canSpeak)speechSynthesis.cancel()}catch(e){}}
-function tts(l,t,done){if(!canSpeak){if(done)done(false);return}
+function astop(){ACUR++;try{if(AEL)AEL.pause()}catch(e){}try{if(ASRC)ASRC.stop()}catch(e){}ASRC=null;TTSCB={};try{if(window.AndroidTTS)AndroidTTS.stop();else if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+let TTSN=0,TTSCB={};window.__ttsDone=(id,ok)=>{const f=TTSCB[id];delete TTSCB[id];if(f)f(ok)};
+function tts(l,t,done){if(window.AndroidTTS){const id="t"+(++TTSN);TTSCB={};TTSCB[id]=done;try{AndroidTTS.speak(id,t,l==="tl"?"fil-PH":"fr-FR",l==="tl"?.85:1)}catch(e){delete TTSCB[id];if(done)done(false)}return}
+  if(!canSpeak){if(done)done(false);return}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
     if(l==="tl"){u.lang=voice?voice.lang:"fil-PH";if(voice)u.voice=voice;u.rate=.8}else{u.lang=frv?frv.lang:"fr-FR";if(frv)u.voice=frv}
     let st=false;u.onstart=()=>{st=true};u.onend=()=>done&&done(st);u.onerror=ev=>{if(ev.error!=="interrupted"&&ev.error!=="canceled"&&done)done(false)};speechSynthesis.speak(u)}catch(e){if(done)done(false)}}

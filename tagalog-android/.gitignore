@@ -1,0 +1,6 @@
+gen/
+obj/
+bin/
+assets/
+.keystore
+*.idsig
